@@ -1,0 +1,6 @@
+U ovaj direktorijum možete prevući (upload-ovati) vaše slike (.jpg formata) sa računara.
+Naziv svake slike treba da bude tačan naziv recepta, na primer:
+"Čorba od koprive (kopriva, zelje ili spanać).jpg" ili "Čorba od karfiola.jpg".
+
+Sistem će automatski prepoznati ove slike i učitati ih na odgovarajuća mesta,
+dok će za sve preostale recepte koristiti prelepe zamenske Unsplash slike dok ih ne učitate.

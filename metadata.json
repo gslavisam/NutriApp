@@ -1,0 +1,6 @@
+{
+  "name": "Zdrava i Zabavna Ishrana",
+  "description": "Personalizovani planovi obroka, baze zdravih recepata za slatkiše, salate i zdrava jela, uz pametnog AI kulinarskog asistenta.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

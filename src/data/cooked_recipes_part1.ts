@@ -1,0 +1,782 @@
+import { Recipe } from '../types';
+
+export const COOKED_RECIPES_PART1: Recipe[] = [
+  {
+    id: 'cooked1',
+    title: 'Pasulj',
+    category: 'kuvana-jela',
+    subcategory: 'Pasulj',
+    prepTime: 50,
+    calories: 280,
+    protein: 16,
+    carbs: 45,
+    fat: 4,
+    ingredients: [
+      '200 g pasulja',
+      '1 velika glavica crnog luka',
+      'Nekoliko čenova belog luka',
+      '1 velika šargarepa',
+      '1 drška celera',
+      '1 crvena paprika (ili drugo povrće po izboru)',
+      '1 srednji krompir',
+      'Prstohvat soli',
+      '1 mala kašičica maslinovog ulja',
+      'Biljni začini (peršun, majčina dušica, ruzmarin)'
+    ],
+    instructions: [
+      'Pasulj oprati i staviti da se kuva. Prvu i drugu vodu posle ključanja prosuti, pa naliti treću vodu i nastaviti kuvanje.',
+      'Posebno na vodi izdinstati sitno seckan crni i beli luk, dodati šargarepu narezanu na kolutiće, celer i papriku isečenu na kocke.',
+      'Kada je pasulj napola kuvan, dodati mu dinstano povrće i 1 ceo krompir srednje veličine (koji služi da zgusne jelo).',
+      'Posoliti i dodati biljne začine. Kuvati na umerenoj vatri dok pasulj potpuno ne omekša. Po želji, jelo se pred kraj može zapeći u rerni.',
+      'Nakon sklanjanja sa grejnog tela, umešati maslinovo ulje. Služiti uz svežu salatu.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Srednje',
+    funFact: 'Pasulj je odličan izvor biljnih vlakana i proteina koji stabilizuju šećer u krvi.'
+  },
+  {
+    id: 'cooked2',
+    title: 'Pasulj sa goveđom pršutom',
+    category: 'kuvana-jela',
+    subcategory: 'Pasulj',
+    prepTime: 55,
+    calories: 320,
+    protein: 22,
+    carbs: 42,
+    fat: 6,
+    ingredients: [
+      '200 g pasulja',
+      '100 g goveđe pršute',
+      '1 velika glavica crnog luka',
+      'Nekoliko čenova belog luka',
+      '1 šargarepa',
+      '1 drška celera',
+      '1 paprika (i drugo povrće po izboru)',
+      '1 srednji krompir',
+      'Biljni začini (peršun, majčina dušica, ruzmarin)'
+    ],
+    instructions: [
+      'Pasulj pripremiti i prokuvati kroz tri vode na isti način kao u prethodnom receptu.',
+      'Na vodi izdinstati crni luk, beli luk, kolutove šargarepe, celer i papriku na kockice.',
+      'U treću vodu sa pasuljem dodati dinstano povrće i 100 g goveđe pršute.',
+      'Pred kraj kuvanja dodati 1 srednji krompir radi zgušnjavanja. Umesto klasične soli, ukus obogatiti biljnim začinima.',
+      'Kada je pasulj kuvan, prepustiti ga rerni da se zapeče i dodatno zgusne. Služiti uz svežu salatu.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Srednje',
+    funFact: 'Goveđa pršuta daje jedinstven, bogat šmek bez potrebe za upotrebom industrijskih mesnih prerađevina.'
+  },
+  {
+    id: 'cooked3',
+    title: 'Pasulj sa prazilukom i svežom paprikom',
+    category: 'kuvana-jela',
+    subcategory: 'Pasulj',
+    prepTime: 60,
+    calories: 295,
+    protein: 15,
+    carbs: 44,
+    fat: 5,
+    ingredients: [
+      '300 g pasulja',
+      '200 g praziluka',
+      '2 sveže paprike',
+      '2 male kašičice organske slatke tucane paprike',
+      '2 čena belog luka',
+      '10 zrna kima',
+      '1 lovorov list',
+      '5–6 zrna bibera',
+      'Prstohvat soli',
+      '2 kašike maslinovog ulja'
+    ],
+    instructions: [
+      'Pasulj potopiti u vodu najmanje 6 sati pre kuvanja. Prosuti vodu, oprati ga, naliti svežu vodu i kuvati 5 minuta od ključanja.',
+      'Prosuti vodu, pa pasulj preliti čistom ključalom vodom. Dodati lovorov list, biber u zrnu i prstohvat soli, pa kuvati na umerenoj vatri.',
+      'Posebno na vodi dinstati sitno seckan praziluk 10 minuta, dodati seckane paprike i tucanu papriku, pa dinstati još 10 minuta.',
+      'Na kraju u povrće umešati seckan beli luk i kim. Uzdinstano povrće sjediniti sa kuvanim pasuljem i kratko prokrčkati.',
+      'Skloniti sa vatre, dodati maslinovo ulje i posoliti po ukusu.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Srednje',
+    funFact: 'Dodavanje kima i lovorovog lista značajno poboljšava varenje mahunarki.'
+  },
+  {
+    id: 'cooked4',
+    title: 'Sočivo sa povrćem',
+    category: 'kuvana-jela',
+    subcategory: 'Sočivo',
+    prepTime: 35,
+    calories: 240,
+    protein: 14,
+    carbs: 38,
+    fat: 3,
+    ingredients: [
+      '200 g sočiva',
+      '1 glavica crnog luka',
+      '1 šargarepa',
+      '1 drška celera',
+      '1 sveža paprika',
+      '200 g mešanog povrća (brokoli, karfiol, tikvica)',
+      'So',
+      '1 kašičica maslinovog ulja',
+      'Biljni začini (peršun, majčina dušica, ruzmarin)'
+    ],
+    instructions: [
+      'Sočivo oprati i prokuvati menjajući prvu i drugu vodu, pa ga kuvati u trećoj vodi.',
+      'Na vodi zajedno izdinstati sitno seckanu glavicu crnog luka, šargarepu na kockice i dršku celera.',
+      'Dodati papriku i preostalih 200 g povrća isečenog na kocke.',
+      'Dinstano povrće preručiti u šerpu sa sočivom, posoliti, dodati biljne začine i kuvati dok sočivo i povrće ne omekšaju.',
+      'U gotovo jelo umešati maslinovo ulje.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1541832676-9b763b0239ab?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Sočivo se kuva brže od pasulja i predstavlja izvanredan izvor gvožđa i biljnih proteina.'
+  },
+  {
+    id: 'cooked5',
+    title: 'Gulaš od šampinjona i pirinča',
+    category: 'kuvana-jela',
+    subcategory: 'Gulaš',
+    prepTime: 30,
+    calories: 260,
+    protein: 7,
+    carbs: 48,
+    fat: 4,
+    ingredients: [
+      '250 g šampinjona (na listiće)',
+      '1 glavica crnog luka',
+      '1 čen belog luka',
+      '1 veća šargarepa',
+      '1 drška celera',
+      '1 rendani paradajz (opciono)',
+      'Himalajska so',
+      'Biljni začini',
+      'Peršunov list',
+      'Integralni pirinač (prilog)',
+      '1 supena kašika maslinovog ulja'
+    ],
+    instructions: [
+      'Crni i beli luk iseckati i dinstati na vodi uz postepeno dolivanje tople tečnosti.',
+      'Dodati seckanu šargarepu i celer, malo himalajske soli i biljne začine, pa dinstati poklopljeno 15 minuta.',
+      'Dodati šampinjone koji će sami pustiti vodu i krčkati dok ne omekšaju. Po želji umešati rendani paradajz i prokrčkati 5 minuta.',
+      'Na kraju dodati maslinovo ulje.',
+      'Posebno skuvati integralni pirinač (oko 15 minuta), začiniti ga sa malo maslinovog ulja, suvih začina i peršuna, pa servirati kao prilog.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Integralni pirinač sa šampinjonima pruža savršen balans vlakana i esencijalnih minerala.'
+  },
+  {
+    id: 'cooked6',
+    title: 'Gulaš od šampinjona (klasičan)',
+    category: 'kuvana-jela',
+    subcategory: 'Gulaš',
+    prepTime: 25,
+    calories: 150,
+    protein: 5,
+    carbs: 18,
+    fat: 5,
+    ingredients: [
+      'Šampinjoni (isečeni na kocke)',
+      '2 šargarepe (na kocke)',
+      '1 praziluk',
+      '1/4 drške celera',
+      'So',
+      '1 supena kašika maslinovog ulja',
+      'Biljni začini (peršun, mirođija, bosiljak)'
+    ],
+    instructions: [
+      'U tiganj sipati vodu, dodati naseckan praziluk, celer i šargarepu.',
+      'Kada malo omekša, dodati pečurke, začiniti peršunom, mirođijom, bosiljkom i solju.',
+      'Dinstati u sopstvenom soku i vodi dok ne bude gotovo. Skloniti sa vatre i uliti maslinovo ulje.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Dinstanje u sopstvenom soku omogućava šampinjonima da oslobode punu aromu bez kapi ulja.'
+  },
+  {
+    id: 'cooked7',
+    title: 'Junetina ili teletina na gulašu',
+    category: 'kuvana-jela',
+    subcategory: 'Gulaš',
+    prepTime: 60,
+    calories: 310,
+    protein: 28,
+    carbs: 15,
+    fat: 11,
+    ingredients: [
+      '400 g junećeg ili telećeg mesa (bez masti)',
+      '150 g crnog luka',
+      '2 crvene paprike',
+      '1 samleven paradajz',
+      'So',
+      'Biljni začini',
+      '1 kašika maslinovog ulja'
+    ],
+    instructions: [
+      'Crni luk sitno iseckati na kockice i izdinstati na vodi.',
+      'Dodati meso isečeno na kocke i dinstati zajedno uz stalno dolivanje vode.',
+      'Kada meso počne da omekšava, dodati seckane crvene paprike i samleveni paradajz.',
+      'Kuvati na laganoj vatri dok meso potpuno ne omekša. Na kraju posoliti, dodati biljne začine i maslinovo ulje.',
+      'Servirati uz pire od tikvica.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Srednje',
+    funFact: 'Pire od tikvica je fantastičan, niskokaloričan prilog koji savršeno zamenjuje klasičan pire krompir.'
+  },
+  {
+    id: 'cooked8',
+    title: 'Gulaš sa povrćem (posni)',
+    category: 'kuvana-jela',
+    subcategory: 'Gulaš',
+    prepTime: 35,
+    calories: 180,
+    protein: 6,
+    carbs: 28,
+    fat: 2,
+    ingredients: [
+      '1 crni luk',
+      '1 paprika',
+      '1 šargarepa',
+      '1 drška celera',
+      '1 čen belog luka',
+      '1 paradajz',
+      '500 g povrća po želji (boranija, grašak, brokoli, karfiol, tikvice)',
+      'So',
+      'Biljni začini'
+    ],
+    instructions: [
+      'Iseckan crni luk, papriku, šargarepu i celer dinstati zajedno na vodi 15 minuta uz dodatak soli i biljnih začina.',
+      'U odvojenoj posudi kuvati 500 g izabranog povrća isečenog na krupnije komade sa malo soli oko 20 minuta.',
+      'Kada korenasto povrće u prvoj posudi omekša, dodati mu seckani beli luk.',
+      'Na kraju spojiti obe smese, dodati usitnjen paradajz i ostaviti da sve zajedno prokrčka još 5 minuta.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Spajanje korenastog i zelenog povrća u gulašu stvara pravu infuziju antioksidanasa.'
+  },
+  {
+    id: 'cooked9',
+    title: 'Mućkalica sa mesom',
+    category: 'kuvana-jela',
+    subcategory: 'Mućkalica',
+    prepTime: 40,
+    calories: 290,
+    protein: 24,
+    carbs: 18,
+    fat: 10,
+    ingredients: [
+      '250 g posnog mesa (piletina ili junetina)',
+      '1 glavica crnog luka',
+      '1 drška celera',
+      '1 paškanat',
+      '1 šargarepa',
+      '1 sveža paprika',
+      '1 tikvica',
+      '1 paradajz (isečen ili samleven)',
+      'So',
+      'Biljni začini',
+      '1 kašika maslinovog ulja'
+    ],
+    instructions: [
+      'Crni luk sitno iseckati i dinstati na vodi na laganoj vatri.',
+      'Dodati naseckan celer, paškanat i šargarepu, pa kratko prodinstati.',
+      'Meso iseći na kockice, ubaciti u povrće i dinstati.',
+      'Kada je meso skoro kuvano, dodati papriku, tikvicu i paradajz. Dinstati dok sve ne omekša.',
+      'Pred sam kraj posoliti, dodati biljne začine i maslinovo ulje.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Srednje',
+    funFact: 'Paprika i paradajz daju prirodni sok u kome se meso krčka do savršene mekoće.'
+  },
+  {
+    id: 'cooked10',
+    title: 'Đuveč sa piletinom',
+    category: 'kuvana-jela',
+    subcategory: 'Đuveč',
+    prepTime: 45,
+    calories: 310,
+    protein: 22,
+    carbs: 34,
+    fat: 6,
+    ingredients: [
+      '200 g pilećeg belog mesa',
+      '1 glavica crnog luka',
+      '1 sveža paprika',
+      '1 drška celera',
+      '1 paradajz',
+      '1 tikvica',
+      '1 šolja (100 g) polukuvanog integralnog pirinča',
+      'Povrće po želji (boranija, brokoli ili karfiol)',
+      'Kalijumova so',
+      'Majčina dušica',
+      'Bosiljak'
+    ],
+    instructions: [
+      'Na vodi izdinstati sitno seckan crni luk. Dodati seckanu papriku i celer, pa ubaciti pileće meso narezano na komade.',
+      'Poklopiti i dinstati na srednjoj temperaturi u sopstvenom soku.',
+      'Oljuštiti i izrendati paradajz, dodati narezanu tikvicu, boraniju (ili drugo povrće) i polukuvan integralni pirinač.',
+      'Začiniti kalijumovom solju, majčinom dušicom i bosiljkom, pa na kraju dodati brokoli ili karfiol.',
+      'Sve kratko prodinstati, preliti sa malo vode i peći u rerni na 200 °C oko 30 minuta.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1604152135912-04a022e23696?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Srednje',
+    funFact: 'Zapečen đuveč sa integralnim pirinčem pruža dugotrajan osećaj sitosti i stabilnu energiju.'
+  },
+  {
+    id: 'cooked11',
+    title: 'Đuveč (posni)',
+    category: 'kuvana-jela',
+    subcategory: 'Đuveč',
+    prepTime: 40,
+    calories: 190,
+    protein: 5,
+    carbs: 32,
+    fat: 2,
+    ingredients: [
+      '1 glavica crnog luka',
+      '1 šargarepa',
+      '1 paprika',
+      '1 drška celera',
+      '1 paradajz',
+      '1 tikvica',
+      'Boranija',
+      '100 g brokolija ili karfiola',
+      '1 šolja polukuvanog integralnog pirinča',
+      'Kalijumova so',
+      'Majčina dušica',
+      'Bosiljak'
+    ],
+    instructions: [
+      'Crni luk, šargarepu, papriku i celer iseckati i dinstati poklopljeno na vodi.',
+      'Kada paprika pusti sokove, dodati oljušten i izrendan paradajz, narezanu tikvicu, boraniju i polukuvan integralni pirinač.',
+      'Začiniti kalijumovom solju, majčinom dušicom i bosiljkom, pa umešati brokoli ili karfiol.',
+      'Preliti sa malo vode i zapeći u rerni na 200 °C tokom 30 minuta.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1604152135912-04a022e23696?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Đuveč od sezonskog povrća i integralnog pirinča je lagano jelo bogato složenim hidratima.'
+  },
+  {
+    id: 'cooked12',
+    title: 'Slatki kupus sa povrćem',
+    category: 'kuvana-jela',
+    subcategory: 'Slatki kupus',
+    prepTime: 35,
+    calories: 130,
+    protein: 4,
+    carbs: 22,
+    fat: 1,
+    ingredients: [
+      '600 g kupusa',
+      '1 glavica crnog luka',
+      '1 sveža paprika',
+      '100 g karfiola',
+      '1 šargarepa',
+      'Kalijumova so',
+      'Biljni začini (origano, majčina dušica, peršun)'
+    ],
+    instructions: [
+      'Crni luk iseckati na kockice i izdinstati na vodi.',
+      'Dodati narezanu papriku i karfiol, pa dinstati uz dodavanje malo vode po potrebi.',
+      'Kada povrće malo omekša, dodati kockice šargarepe, kalijumovu so, origano, majčinu dušicu i peršun.',
+      'Na kraju dodati naseckan kupus, naliti sa malo vode i dinstati poklopljeno dok kupus ne bude skroz kuvan.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Kupus je izuzetno bogat vitaminom C i sumpornim jedinjenjima koja podržavaju čišćenje tela.'
+  },
+  {
+    id: 'cooked13',
+    title: 'Slatki kupus sa mesom',
+    category: 'kuvana-jela',
+    subcategory: 'Slatki kupus',
+    prepTime: 45,
+    calories: 240,
+    protein: 18,
+    carbs: 24,
+    fat: 6,
+    ingredients: [
+      'Kupus (količina po potrebi)',
+      '150 g nemasnog mesa',
+      '1 crni luk',
+      '1 šargarepa',
+      '1 drška celera',
+      '1 rendani krompir',
+      'Kalijumova so',
+      'Origano, majčina dušica, peršun'
+    ],
+    instructions: [
+      'Na kockice iseckati crni luk, šargarepu i celer, pa ih izdinstati na vodi.',
+      'Dodati nemasno meso isečeno na komade i prodinstati.',
+      'Nakon toga dodati naseckan kupus i ostalo povrće po izboru.',
+      'Kada je jelo skoro skuvano, dodati rendani krompir radi zgušnjavanja. Dolivati samo vodu po potrebi.',
+      'Pred kraj začiniti origanom, majčinom dušicom, peršunom i kalijumovom solju, pa kuvati dok ne bude gotovo.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Srednje',
+    funFact: 'Rendani krompir je tajna zgušnjavanja kupusa na potpuno prirodan način bez brašna.'
+  },
+  {
+    id: 'cooked14',
+    title: 'Kelj ili keleraba sa povrćem',
+    category: 'kuvana-jela',
+    subcategory: 'Kelj i keleraba',
+    prepTime: 45,
+    calories: 140,
+    protein: 5,
+    carbs: 20,
+    fat: 2,
+    ingredients: [
+      '1 glavica kelja',
+      '1 praziluk',
+      '1 drška celera',
+      '1 tikvica',
+      '1 paprika',
+      'Kalijumova so',
+      'Biljni začini'
+    ],
+    instructions: [
+      'Odvojiti listove kelja od glavice, odstraniti krupni centralni deo i obariti ih u ključaloj vodi oko 10 minuta.',
+      'Zatim ih isprati hladnom vodom i narezati na rezanca.',
+      'Na vodi posebno izdinstati sitno seckan praziluk, celer i krupnije komade tikvice.',
+      'Dodati pripremljen kelj i narezanu papriku, naliti vodom, posoliti, dodati biljne začine i kuvati na laganoj vatri 50–60 minuta.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Blanširanjem kelja uklanja se gorčina, a čuvaju se dragocena vlakna i hlorofil.'
+  },
+  {
+    id: 'cooked15',
+    title: 'Kelj, krompir i šargarepa (topla salata / glavno jelo)',
+    category: 'kuvana-jela',
+    subcategory: 'Kelj i keleraba',
+    prepTime: 30,
+    calories: 210,
+    protein: 5,
+    carbs: 32,
+    fat: 6,
+    ingredients: [
+      '1 glavica prokelja (kelja)',
+      '2 krompira',
+      '2 šargarepe',
+      'Sveža rukola',
+      'Prstohvat soli',
+      '1 kašika senfa',
+      '2 kašike maslinovog ulja',
+      '2–3 kašike limunovog soka'
+    ],
+    instructions: [
+      'U blago posoljenoj vodi skuvati krompir i šargarepu (oko 15 minuta od ključanja).',
+      'Glavice prokelja očistiti, preseći napola i kratko prodinstati na pari/vodi dok ne omekšaju.',
+      'Skuvani krompir iseći na kockice, a šargarepu na trake.',
+      'U posebnoj činiji dobro sjediniti senf, maslinovo ulje i limunov sok.',
+      'Spojiti prokelj sa ostalim kuvanim povrćem, preliti pripremljenim sosom i posuti svežom rukolom. Služiti toplo.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Preliv od senfa i limuna pokreće varenje i savršeno se slaže sa toplim prokeljom i krompirom.'
+  },
+  {
+    id: 'cooked16',
+    title: 'Keleraba sa mlevenim mesom',
+    category: 'kuvana-jela',
+    subcategory: 'Kelj i keleraba',
+    prepTime: 40,
+    calories: 250,
+    protein: 19,
+    carbs: 21,
+    fat: 7,
+    ingredients: [
+      '300 g kelerabe',
+      '200 g junećeg mlevenog mesa',
+      '1 glavica crnog luka',
+      '1 drška celera',
+      '1 manja šargarepa',
+      '1 srednji krompir',
+      'Kalijumova so',
+      'Biljni začini (peršun, nana, mirođija, majčina dušica)'
+    ],
+    instructions: [
+      'Crni luk izdinstati na vodi, dodati seckan celer i šargarepu, pa preliti sa malo vode.',
+      'Dodati mleveno meso i dinstati dok ne promeni boju.',
+      'Potom ubaciti kelerabu narezanu na komade i postepeno dolivati vodu tokom krčkanja.',
+      'Pred sam kraj u jelo narendati jedan krompir i začiniti kalijumovom solju i biljnim začinima.',
+      'Po želji, jelo se može prebaciti u tepsiju i zapeći u rerni.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Srednje',
+    funFact: 'Keleraba ima izuzetno nizak glikemijski indeks i odlična je zamena za teža skrobna jela.'
+  },
+  {
+    id: 'cooked17',
+    title: 'Kelj sa piletinom ili teletinom',
+    category: 'kuvana-jela',
+    subcategory: 'Kelj i keleraba',
+    prepTime: 50,
+    calories: 260,
+    protein: 22,
+    carbs: 18,
+    fat: 8,
+    ingredients: [
+      '1 glavica kelja',
+      '200 g piletine ili teletine',
+      '1 praziluk',
+      '1 drška celera',
+      '1 paprika',
+      'Kalijumova so',
+      'Biljni začini',
+      '1 kašika maslinovog ulja'
+    ],
+    instructions: [
+      'Listove kelja blanširati 10 minuta u ključaloj vodi, isprati hladnom vodom i iseći na rezanca.',
+      'Na vodi izdinstati praziluk i celer sa krupnijim komadima mesa.',
+      'Dodati pripremljen kelj i narezanu papriku, naliti vodom da ogrezne, malo posoliti i dodati biljne začine.',
+      'Kuvati lagano oko 60 minuta. Kada je jelo gotovo, umešati maslinovo ulje.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Srednje',
+    funFact: 'Kelj i posno meso čine idealan proteinsko-vlaknasti obrok za regeneraciju mišića.'
+  },
+  {
+    id: 'cooked18',
+    title: 'Kelj sa povrćem (klasičan)',
+    category: 'kuvana-jela',
+    subcategory: 'Kelj i keleraba',
+    prepTime: 45,
+    calories: 160,
+    protein: 5,
+    carbs: 18,
+    fat: 6,
+    ingredients: [
+      '350 g kelja',
+      '1 praziluk',
+      '1 drška celera',
+      '1 tikvica',
+      '1 paprika',
+      'Kalijumova so',
+      'Biljni začini',
+      '1 kašika maslinovog ulja'
+    ],
+    instructions: [
+      'Listove kelja obariti 10 minuta, isprati vodom i iseći na rezanca.',
+      'Na vodi izdinstati praziluk, celer i krupnije komade tikvice.',
+      'Dodati kelj i seckanu papriku. Naliti vodom, posoliti i začiniti.',
+      'Kuvati poklopljeno 50–60 minuta, a po skidanju sa šporeta dodati kašiku maslinovog ulja.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Kašika maslinovog ulja dodata na kraju čuva sve nezasićene masne kiseline osetljive na temperaturu.'
+  },
+  {
+    id: 'cooked19',
+    title: 'Bećarac sa teletinom',
+    category: 'kuvana-jela',
+    subcategory: 'Bećarac',
+    prepTime: 30,
+    calories: 210,
+    protein: 16,
+    carbs: 14,
+    fat: 7,
+    ingredients: [
+      '150 g teletine',
+      '2 glavice crnog luka',
+      '3 sveže paprike',
+      '2 veća paradajza',
+      'Kalijumova so',
+      'Biljni začini'
+    ],
+    instructions: [
+      'Crni luk sitno iseckati i dinstati na vodi.',
+      'Kada dobro omekša, dodati teletinu isečenu na sitne kockice i dinstati na laganoj vatri.',
+      'Kada je meso mekano, dodati paprike narezane na komade i očuvan seckan paradajz.',
+      'Dinstati sve zajedno dok povrće ne pusti sokove i ne omekša. Na kraju začiniti biljnim začinima i kalijumovom solju.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Teletina kuvana u sopstvenom soku od paprika i paradajza zadržava vrhunsku mekoću.'
+  },
+  {
+    id: 'cooked20',
+    title: 'Piletina sa senfom, povrćem i susamom',
+    category: 'kuvana-jela',
+    subcategory: 'Piletina',
+    prepTime: 35,
+    calories: 295,
+    protein: 25,
+    carbs: 18,
+    fat: 9,
+    ingredients: [
+      '300 g pilećeg mesa',
+      '250 g kupusa (na rezanca)',
+      '1 glavica crnog luka',
+      '1 sveža paprika',
+      '2 kašičice senfa',
+      '100 ml vode',
+      '1 kašika susama',
+      'Biljni začini'
+    ],
+    instructions: [
+      'Piletinu iseći na kockice. Senf razmutiti u 100 ml vode i dodati biljne začine.',
+      'Na vodi izdinstati crni luk, dodati seckanu papriku i pripremljen kupus.',
+      'Nakon par minuta dodati meso i nastaviti dinstanje dolivajući pripremljenu vodu sa senfom i začinima.',
+      'Susam posebno kratko zapeći na suvom tiganju dok ne dobije zlatnu nijansu, pa ga umešati u jelo.',
+      'Sve prebaciti u vatrostalnu posudu i zapeći u rerni.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Srednje',
+    funFact: 'Susam je bogat kalcijumom i magnezijumom, a pečenje na suvo pojačava njegovu orašastu aromu.'
+  },
+  {
+    id: 'cooked21',
+    title: 'Rižoto sa brokolijem',
+    category: 'kuvana-jela',
+    subcategory: 'Rižoto i žitarice',
+    prepTime: 30,
+    calories: 240,
+    protein: 6,
+    carbs: 45,
+    fat: 4,
+    ingredients: [
+      '150 g integralnog pirinča',
+      '100 g brokolija',
+      '1 glavica crnog luka',
+      '1 sveža paprika',
+      '1 manji paradajz',
+      'Sveže začinsko bilje',
+      '1 supena kašika maslinovog ulja'
+    ],
+    instructions: [
+      'Na vodi izdinstati crni luk i papriku narezanu na kocke.',
+      'Kada povrće omekša, dodati integralni pirinač i preliti toplom vodom.',
+      'Kuvati na laganoj vatri uz povremeno dolivanje vode dok pirinač ne nabubri.',
+      'Pred kraj kuvanja dodati cvetiće brokolija i seckani paradajz, pa prokrčkati.',
+      'Začiniti svežim biljem, skloniti sa vatre i umešati maslinovo ulje.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Brokoli zadržava sve svoje vitamine kada se doda pred sam kraj kuvanja rižota.'
+  },
+  {
+    id: 'cooked22',
+    title: 'Rižoto sa tikvicama',
+    category: 'kuvana-jela',
+    subcategory: 'Rižoto i žitarice',
+    prepTime: 25,
+    calories: 180,
+    protein: 4,
+    carbs: 36,
+    fat: 1,
+    ingredients: [
+      '80 g prethodno skuvanog integralnog pirinča',
+      '200 g tikvica',
+      '80 g crnog luka',
+      '1 manja šargarepa',
+      '1/2 štapa celera',
+      'Prstohvat soli',
+      'Biljni začini (origano, bosiljak, svež peršun)'
+    ],
+    instructions: [
+      'Tikvice oprati, oljuštiti i iseći na kocke.',
+      'U šerpu sipati malo vode, dodati seckan crni luk, šargarepu i celer. Kuvati oko 10 minuta.',
+      'Dodati kockice tikvica i nastaviti kuvanje još 5 minuta.',
+      'Na kraju umešati već skuvani integralni pirinač i držati na vatri dok tečnost ne ispari.',
+      'Začiniti prstohvatom soli, origanom, bosiljkom i svežim peršunom.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Spajanje tikvica sa integralnim pirinčem stvara izuzetno lagano i lako svarljivo jelo.'
+  },
+  {
+    id: 'cooked23',
+    title: 'Rižoto ili pilav sa povrćem',
+    category: 'kuvana-jela',
+    subcategory: 'Rižoto i žitarice',
+    prepTime: 35,
+    calories: 250,
+    protein: 6,
+    carbs: 48,
+    fat: 3,
+    ingredients: [
+      '200 g integralnog pirinča',
+      '250 g šampinjona',
+      '1 glavica crnog luka',
+      '200 g mešanog povrća (paprika, celer, šargarepa, tikvica)',
+      'Kalijumova so',
+      'Biljni začini',
+      '1 kašičica maslinovog ulja'
+    ],
+    instructions: [
+      'Na vodi izdinstati crni luk, dodati šampinjone narezane na listiće i dinstati uz dolivanje vode.',
+      'Dodati preostalih 200 g seckanog povrća po izboru.',
+      'Kada povrće omekša, dodati integralni pirinač, začiniti kalijumovom solju i biljnim začinima.',
+      'Dobro promešati, naliti vodom da sve ogrezne i krčkati dok se pirinač ne skuva.',
+      'Po želji, zapeći u rerni. Nakon skidanja sa ringle dodati maslinovo ulje.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Zapečen pilav u rerni dobija predivnu aromu i teksturu dok se ukusi povrća sjedinjuju.'
+  },
+  {
+    id: 'cooked24',
+    title: 'Pilav (rižoto) sa mesom',
+    category: 'kuvana-jela',
+    subcategory: 'Rižoto i žitarice',
+    prepTime: 40,
+    calories: 320,
+    protein: 20,
+    carbs: 45,
+    fat: 5,
+    ingredients: [
+      '150 g integralnog pirinča',
+      '150 g kuvanog pilećeg belog mesa',
+      '1 glavica crnog luka',
+      '2 šargarepe',
+      '1 drška celera',
+      'Bujon od posne supe',
+      'Kalijumova so',
+      'Biljni začini',
+      '1 mala kašičica maslinovog ulja'
+    ],
+    instructions: [
+      'Crni luk iseckati na kockice i izdinstati na vodi.',
+      'Dodati seckanu šargarepu i celer, pa preliti bujonom od supe.',
+      'Kada povrće omekša, dodati piletinu narezanu na komade i integralni pirinač.',
+      'Začiniti kalijumovom solju i biljnim začinima, zaliti vodom i krčkati dok pirinač ne bude kuvan.',
+      'Kada je gotov, obavezno poklopiti na nekoliko minuta da pirinač potpuno omekša. Na kraju umešati maslinovo ulje.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Srednje',
+    funFact: 'Poklapanje skuvanog pirinča na par minuta omogućava mu da poprimi maksimalnu sočnost i mekoću.'
+  },
+  {
+    id: 'cooked25',
+    title: 'Proso sa povrćem',
+    category: 'kuvana-jela',
+    subcategory: 'Rižoto i žitarice',
+    prepTime: 25,
+    calories: 220,
+    protein: 6,
+    carbs: 42,
+    fat: 3,
+    ingredients: [
+      '150 g prosa',
+      '1 glavica crnog luka',
+      '25 g brokolija',
+      '25 g karfiola',
+      '50 g tikvica',
+      '1 drška celera',
+      'Malo soli',
+      'Biljni začini',
+      '1 mala kašičica maslinovog ulja'
+    ],
+    instructions: [
+      'Proso kuvati u vodi oko 20 minuta, pa ga ocediti.',
+      'U drugoj posudi na malo vode prodinstati seckan crni luk, pa dodati brokoli, karfiol, tikvice i celer isečene na kockice.',
+      'Začiniti sa malo soli i biljnim začinima i dinstati 5–6 minuta.',
+      'Kuvani i proceđeni proso sjediniti sa povrćem, promešati i začiniti. Nakon sklanjanja sa vatre umešati maslinovo ulje.'
+    ],
+    imageUrl: 'https://images.unsplash.com/photo-1517686469429-8faf88b9f7cf?auto=format&fit=crop&w=600&q=80',
+    difficulty: 'Lako',
+    funFact: 'Proso je alkalna žitarica bez glutena, izuzetno bogata gvožđem i blagotvorna za želudac.'
+  }
+];

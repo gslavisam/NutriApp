@@ -1,0 +1,102 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+:root {
+  /* Default: Prirodna Svežina */
+  --primary: #1E3932;
+  --primary-hover: #2D5047;
+  --accent: #C9E265;
+  --accent-light: #D9E9D5;
+  --accent-border: #c3d5bf;
+  --bg: #faf9f4;
+  --text: #1A1C19;
+}
+
+.theme-svezina {
+  --primary: #1E3932;
+  --primary-hover: #2D5047;
+  --accent: #C9E265;
+  --accent-light: #D9E9D5;
+  --accent-border: #c3d5bf;
+  --bg: #faf9f4;
+  --text: #1A1C19;
+}
+
+.theme-mediteran {
+  --primary: #9A3412;
+  --primary-hover: #7C2D12;
+  --accent: #FBBF24;
+  --accent-light: #FEF3C7;
+  --accent-border: #FDE68A;
+  --bg: #fdfaf6;
+  --text: #451A03;
+}
+
+.theme-nordic {
+  --primary: #0F172A;
+  --primary-hover: #1E293B;
+  --accent: #10B981;
+  --accent-light: #E2E8F0;
+  --accent-border: #CBD5E1;
+  --bg: #f1f5f9;
+  --text: #0F172A;
+}
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Theme variables mapped to Tailwind CSS */
+  --color-theme-primary: var(--primary);
+  --color-theme-primary-hover: var(--primary-hover);
+  --color-theme-accent: var(--accent);
+  --color-theme-accent-light: var(--accent-light);
+  --color-theme-accent-border: var(--accent-border);
+  --color-theme-bg: var(--bg);
+  --color-theme-text: var(--text);
+
+  /* Bento Grid Brand Palette */
+  --color-bento-green-dark: #1E3932;
+  --color-bento-green-mid: #2D5047;
+  --color-bento-green-light: #D9E9D5;
+  --color-bento-lime: #C9E265;
+  --color-bento-lime-dark: #B7D15A;
+  --color-bento-bg: #F8F9F3;
+  --color-bento-text: #1A1C19;
+
+  /* Bento Pastel Card Backgrounds */
+  --color-bento-sweet-bg: #FCE7F3;
+  --color-bento-sweet-border: #F9D2E8;
+  --color-bento-salad-bg: #FFF4E0;
+  --color-bento-salad-border: #FBEACF;
+  --color-bento-meal-bg: #E0F2FE;
+  --color-bento-meal-border: #BAE6FD;
+  --color-bento-gray-bg: #F3F4F6;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Custom rounded bento box class */
+.bento-card {
+  border-radius: 2rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bento-card:hover {
+  transform: translateY(-4px);
+}
+
