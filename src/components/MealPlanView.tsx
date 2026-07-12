@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MealPlan, UserStats, MealItem, DayPlan, Recipe, CustomPlan, WeekPlan } from '../types';
-import { Sparkles, Calendar, Award, Flame, Heart, Activity, Plus, RefreshCw, Check, CheckCircle2, ChevronRight, MessageSquare, BookOpen, Clock, Lightbulb, X, FileText, Search } from 'lucide-react';
+import { Sparkles, Calendar, Award, Flame, Heart, Activity, Plus, RefreshCw, Check, CheckCircle2, ChevronRight, MessageSquare, BookOpen, Clock, Lightbulb, X, FileText, Search, GripVertical, Copy } from 'lucide-react';
 import { WEEK_1_PLAN, WEEK_2_PLAN, WEEK_3_PLAN, WEEK_4_PLAN, WEEK_5_PLAN, WEEK_6_PLAN, generateWeekPlan } from '../data/weeksData';
 import { BASE_RECIPES } from '../data/recipes';
 import CustomPlanManager from './CustomPlanManager';
@@ -29,6 +29,186 @@ interface MealPlanViewProps {
 
 export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: MealPlanViewProps) {
   const isEn = language === 'en';
+  // Weekly Calendar / Drag and Drop States
+  const [viewMode, setViewMode] = useState<'daily' | 'calendar'>('daily');
+  const [calendarSearch, setCalendarSearch] = useState('');
+  const [calendarCategory, setCalendarCategory] = useState('all');
+  const [dragOverSlot, setDragOverSlot] = useState<{ dayIdx: number; mealKey: 'dorucak' | 'uzina' | 'rucak' | 'vecera' } | null>(null);
+  const [mobileAssigningRecipe, setMobileAssigningRecipe] = useState<Recipe | null>(null);
+  const [mobileAssignDayIdx, setMobileAssignDayIdx] = useState<number>(0);
+  const [mobileAssignMealKey, setMobileAssignMealKey] = useState<'dorucak' | 'uzina' | 'rucak' | 'vecera'>('dorucak');
+
+  const handleUpdateMeal = (
+    dayIdx: number,
+    mealKey: 'dorucak' | 'uzina' | 'rucak' | 'vecera',
+    recipe: Recipe
+  ) => {
+    let currentPlanId = activePlanId;
+    let currentPlans = [...customPlans];
+
+    if (activePlanId === 'official') {
+      // Auto-duplicate official plan to custom
+      const weeks: WeekPlan[] = Array.from({ length: 12 }, (_, i) => {
+        const wNum = i + 1;
+        let wDays: DayPlan[] = [];
+        if (wNum === 1) wDays = WEEK_1_PLAN;
+        else if (wNum === 2) wDays = WEEK_2_PLAN;
+        else if (wNum === 3) wDays = WEEK_3_PLAN;
+        else if (wNum === 4) wDays = WEEK_4_PLAN;
+        else if (wNum === 5) wDays = WEEK_5_PLAN;
+        else if (wNum === 6) wDays = WEEK_6_PLAN;
+        else wDays = generateWeekPlan(wNum);
+        return {
+          weekName: `Nedelja ${wNum}`,
+          days: JSON.parse(JSON.stringify(wDays))
+        };
+      });
+
+      const newPlanId = 'custom-' + Math.random().toString(36).substring(2, 9);
+      const newPlan: CustomPlan = {
+        id: newPlanId,
+        name: `Zvanični Plan (Prilagođeno)`,
+        weeks
+      };
+
+      currentPlans = [...customPlans, newPlan];
+      currentPlanId = newPlanId;
+      setActivePlanId(newPlanId);
+      
+      alert('Zvanični plan je automatski kopiran u sekciju "Moji Planovi" kao "Zvanični Plan (Prilagođeno)" kako biste mogli slobodno da ga menjate i prilagođavate!');
+    }
+
+    // Update targeted custom plan
+    const updatedPlans = currentPlans.map(plan => {
+      if (plan.id === currentPlanId) {
+        const updatedWeeks = plan.weeks.map((week, wIdx) => {
+          if (wIdx === selectedWeek - 1) {
+            const updatedDays = week.days.map((day, dIdx) => {
+              if (dIdx === dayIdx) {
+                const updatedMeals = {
+                  ...day.meals,
+                  [mealKey]: {
+                    title: recipe.title,
+                    description: recipe.funFact || recipe.instructions[0] || 'Zdrav obrok pripremljen po hemijskom principu.',
+                    ingredients: recipe.ingredients,
+                    calories: recipe.calories,
+                    prepTime: `${recipe.prepTime} min`
+                  }
+                };
+
+                const dailyCalories = 
+                  (updatedMeals.dorucak?.calories || 0) + 
+                  (updatedMeals.uzina?.calories || 0) + 
+                  (updatedMeals.rucak?.calories || 0) + 
+                  (updatedMeals.vecera?.calories || 0);
+
+                const dailyProtein = Math.round(dailyCalories * 0.08);
+                const dailyCarbs = Math.round(dailyCalories * 0.1);
+                const dailyFat = Math.round(dailyCalories * 0.02);
+
+                return {
+                  ...day,
+                  meals: updatedMeals,
+                  dailyCalories,
+                  dailyProtein,
+                  dailyCarbs,
+                  dailyFat
+                };
+              }
+              return day;
+            });
+            return { ...week, days: updatedDays };
+          }
+          return week;
+        });
+        return { ...plan, weeks: updatedWeeks };
+      }
+      return plan;
+    });
+
+    saveCustomPlans(updatedPlans);
+  };
+
+  const handleRemoveMealFromDay = (
+    dayIdx: number,
+    mealKey: 'dorucak' | 'uzina' | 'rucak' | 'vecera'
+  ) => {
+    let currentPlanId = activePlanId;
+    let currentPlans = [...customPlans];
+
+    if (activePlanId === 'official') {
+      const weeks: WeekPlan[] = Array.from({ length: 12 }, (_, i) => {
+        const wNum = i + 1;
+        let wDays: DayPlan[] = [];
+        if (wNum === 1) wDays = WEEK_1_PLAN;
+        else if (wNum === 2) wDays = WEEK_2_PLAN;
+        else if (wNum === 3) wDays = WEEK_3_PLAN;
+        else if (wNum === 4) wDays = WEEK_4_PLAN;
+        else if (wNum === 5) wDays = WEEK_5_PLAN;
+        else if (wNum === 6) wDays = WEEK_6_PLAN;
+        else wDays = generateWeekPlan(wNum);
+        return {
+          weekName: `Nedelja ${wNum}`,
+          days: JSON.parse(JSON.stringify(wDays))
+        };
+      });
+
+      const newPlanId = 'custom-' + Math.random().toString(36).substring(2, 9);
+      const newPlan: CustomPlan = {
+        id: newPlanId,
+        name: `Zvanični Plan (Prilagođeno)`,
+        weeks
+      };
+
+      currentPlans = [...customPlans, newPlan];
+      currentPlanId = newPlanId;
+      setActivePlanId(newPlanId);
+      
+      alert('Zvanični plan je automatski kopiran u sekciju "Moji Planovi" kao "Zvanični Plan (Prilagođeno)" kako biste mogli slobodno da ga menjate i prilagođavate!');
+    }
+
+    const updatedPlans = currentPlans.map(plan => {
+      if (plan.id === currentPlanId) {
+        const updatedWeeks = plan.weeks.map((week, wIdx) => {
+          if (wIdx === selectedWeek - 1) {
+            const updatedDays = week.days.map((day, dIdx) => {
+              if (dIdx === dayIdx) {
+                const updatedMeals = { ...day.meals };
+                delete updatedMeals[mealKey];
+
+                const dailyCalories = 
+                  (updatedMeals.dorucak?.calories || 0) + 
+                  (updatedMeals.uzina?.calories || 0) + 
+                  (updatedMeals.rucak?.calories || 0) + 
+                  (updatedMeals.vecera?.calories || 0);
+
+                const dailyProtein = Math.round(dailyCalories * 0.08);
+                const dailyCarbs = Math.round(dailyCalories * 0.1);
+                const dailyFat = Math.round(dailyCalories * 0.02);
+
+                return {
+                  ...day,
+                  meals: updatedMeals,
+                  dailyCalories,
+                  dailyProtein,
+                  dailyCarbs,
+                  dailyFat
+                };
+              }
+              return day;
+            });
+            return { ...week, days: updatedDays };
+          }
+          return week;
+        });
+        return { ...plan, weeks: updatedWeeks };
+      }
+      return plan;
+    });
+
+    saveCustomPlans(updatedPlans);
+  };
+
   // 12 Weeks Program Setup
   const [selectedWeek, setSelectedWeek] = useState<number>(1);
   const [selectedDayIdx, setSelectedDayIdx] = useState<number>(0); // Starts on Friday (Day 1)
@@ -674,7 +854,35 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
         </div>
       </div>
 
+      {/* View Mode Toggle Switch */}
       {mealPlan && (
+        <div className="flex bg-stone-100 p-1.5 rounded-2xl w-fit border border-stone-200/40">
+          <button
+            onClick={() => setViewMode('daily')}
+            className={`flex items-center gap-2 py-2 px-4 rounded-xl text-xs font-extrabold transition-all duration-300 ${
+              viewMode === 'daily'
+                ? 'bg-white text-stone-900 shadow-xs'
+                : 'text-stone-500 hover:text-stone-800'
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            {isEn ? 'Daily Schedule 📝' : 'Dnevni Detalji 📝'}
+          </button>
+          <button
+            onClick={() => setViewMode('calendar')}
+            className={`flex items-center gap-2 py-2 px-4 rounded-xl text-xs font-extrabold transition-all duration-300 ${
+              viewMode === 'calendar'
+                ? 'bg-white text-stone-900 shadow-xs'
+                : 'text-stone-500 hover:text-stone-800'
+            }`}
+          >
+            <Calendar className="w-4 h-4 text-emerald-600" />
+            {isEn ? 'Weekly Calendar (Drag & Drop) 📅' : 'Nedeljni Kalendar (Drag & Drop) 📅'}
+          </button>
+        </div>
+      )}
+
+      {mealPlan && viewMode === 'daily' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
           {/* Main Plan Area */}
@@ -1142,6 +1350,398 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
 
           </div>
 
+        </div>
+      )}
+
+      {/* WEEKLY CALENDAR VIEW MODE */}
+      {mealPlan && viewMode === 'calendar' && (
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-8 animate-fade-in" id="calendar-grid-view">
+          
+          {/* Left Column: Draggable Recipe List */}
+          <div className="xl:col-span-1 bg-white border border-stone-100 rounded-3xl p-5 shadow-xs space-y-4 max-h-[85vh] flex flex-col sticky top-4">
+            <div>
+              <h3 className="font-display font-extrabold text-base text-stone-900">
+                {isEn ? 'Healthy Recipe Database' : 'Baza Zdravih Recepata'}
+              </h3>
+              <p className="text-stone-400 text-[11px] mt-0.5">
+                {isEn ? 'Drag recipes or use quick-add buttons' : 'Prevucite obroke u kalendar ili koristite brze tastere'}
+              </p>
+            </div>
+
+            {/* Search Input */}
+            <div className="relative">
+              <input
+                type="text"
+                placeholder={isEn ? "Search by name or ingredients..." : "Pretraži po nazivu / sastojku..."}
+                value={calendarSearch}
+                onChange={(e) => setCalendarSearch(e.target.value)}
+                className="w-full p-2.5 pl-8 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-emerald-600 bg-stone-50"
+              />
+              <Search className="w-4 h-4 text-stone-400 absolute left-2.5 top-3" />
+              {calendarSearch && (
+                <button
+                  onClick={() => setCalendarSearch('')}
+                  className="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600 text-xs"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap gap-1 pb-2 border-b border-stone-100">
+              <button
+                onClick={() => setCalendarCategory('all')}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-all ${
+                  calendarCategory === 'all'
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'bg-stone-50 text-stone-600 hover:bg-stone-100 border border-stone-200/50'
+                }`}
+              >
+                {isEn ? 'All' : 'Sve'}
+              </button>
+              {Object.entries(CATEGORY_NAMES_SERBIAN).map(([catKey, catName]) => (
+                <button
+                  key={catKey}
+                  onClick={() => setCalendarCategory(catKey)}
+                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-all ${
+                    calendarCategory === catKey
+                      ? 'bg-emerald-700 text-white shadow-xs'
+                      : 'bg-stone-50 text-stone-600 hover:bg-stone-100 border border-stone-200/50'
+                  }`}
+                >
+                  {catName}
+                </button>
+              ))}
+            </div>
+
+            {/* Recipes Scrollable List */}
+            <div className="flex-grow overflow-y-auto pr-1 space-y-2.5 scrollbar-thin">
+              {(() => {
+                const filtered = BASE_RECIPES.filter(recipe => {
+                  const matchesCategory = calendarCategory === 'all' || recipe.category === calendarCategory;
+                  const matchesSearch = recipe.title.toLowerCase().includes(calendarSearch.toLowerCase()) ||
+                    recipe.ingredients.some(i => i.toLowerCase().includes(calendarSearch.toLowerCase()));
+                  return matchesCategory && matchesSearch;
+                });
+
+                if (filtered.length === 0) {
+                  return (
+                    <div className="text-center py-8 text-stone-400 text-xs">
+                      {isEn ? 'No recipes found' : 'Nema pronađenih recepata'}
+                    </div>
+                  );
+                }
+
+                return filtered.map(recipe => (
+                  <div
+                    key={recipe.id}
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('text/plain', recipe.id);
+                      e.dataTransfer.effectAllowed = 'move';
+                    }}
+                    className="p-2.5 bg-white border border-stone-200/70 hover:border-emerald-500 rounded-2xl cursor-grab active:cursor-grabbing transition duration-200 flex items-center justify-between gap-2 shadow-xs hover:shadow-md group relative font-sans"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="relative shrink-0">
+                        <img
+                          src={getLocalRecipeImagePath(recipe.title)}
+                          alt={recipe.title}
+                          referrerPolicy="no-referrer"
+                          className="w-10 h-10 rounded-xl object-cover border border-stone-100"
+                          onError={(e) => {
+                            const currentSrc = e.currentTarget.src;
+                            const fallback = recipe.imageUrl || getBestImageForRecipe(recipe.title, recipe.category, recipe.ingredients);
+                            if (!currentSrc.includes(fallback)) {
+                              e.currentTarget.src = fallback;
+                            } else {
+                              e.currentTarget.src = 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=600&q=80';
+                            }
+                          }}
+                        />
+                        <div className="absolute -top-1 -left-1 bg-white rounded-full p-0.5 border border-stone-100 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                          <GripVertical className="w-3 h-3 text-stone-500" />
+                        </div>
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-xs text-stone-800 leading-tight truncate group-hover:text-emerald-900">
+                          {recipe.title}
+                        </h4>
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <span className="text-[9px] font-extrabold text-amber-600 bg-amber-50 px-1 py-0.2 rounded">
+                            {recipe.calories} kcal
+                          </span>
+                          <span className="text-[9px] text-stone-400 font-medium">
+                            {recipe.prepTime} min
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Quick schedule assign / More Info */}
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        title={isEn ? "Add to calendar" : "Rasporedi u kalendar"}
+                        onClick={() => {
+                          setMobileAssigningRecipe(recipe);
+                          if (recipe.category === 'testo' || recipe.category === 'sendviči') {
+                            setMobileAssignMealKey('dorucak');
+                          } else if (recipe.category === 'slatkiši' || recipe.category === 'sokovi-i-smoothie') {
+                            setMobileAssignMealKey('uzina');
+                          } else if (recipe.category === 'kuvana-jela' || recipe.category === 'meso' || recipe.category === 'riba') {
+                            setMobileAssignMealKey('rucak');
+                          } else {
+                            setMobileAssignMealKey('vecera');
+                          }
+                        }}
+                        className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 p-1.5 rounded-xl transition"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ));
+              })()}
+            </div>
+          </div>
+
+          {/* Right Column: Weekly Grid */}
+          <div className="xl:col-span-3 space-y-4">
+            <div className="bg-[#1E3932] text-emerald-100 rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+              <div>
+                <h3 className="font-display font-extrabold text-lg text-white">
+                  {isEn ? `Weekly Meal Calendar — Week ${selectedWeek}` : `Nedeljni Kalendar Obroka — Nedelja ${selectedWeek}`}
+                </h3>
+                <p className="text-emerald-200 text-xs mt-0.5 font-sans">
+                  {isEn ? 'Drag healthy recipes directly into meal slots' : 'Prevucite zdrave recepte direktno u polja za doručak, užinu, ručak ili večeru.'}
+                </p>
+              </div>
+              <div className="bg-white/10 px-4 py-2 rounded-2xl border border-white/5 text-xs font-bold shrink-0 self-start md:self-auto flex items-center gap-2 font-sans">
+                <Sparkles className="w-4 h-4 text-theme-accent animate-pulse" />
+                {isEn ? 'Interactive Planner Active' : 'Interaktivni planer je aktivan'}
+              </div>
+            </div>
+
+            {/* 7-Day Columns Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4">
+              {mealPlan.days.map((day, dIdx) => (
+                <div key={dIdx} className="bg-white border border-stone-200/60 rounded-[1.75rem] p-4 flex flex-col justify-between shadow-xs hover:border-stone-300 transition-all duration-300">
+                  <div className="space-y-3.5">
+                    {/* Day Header */}
+                    <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
+                      <div>
+                        <h4 className="font-display font-extrabold text-sm text-stone-900 leading-tight">
+                          {day.dayName}
+                        </h4>
+                        <span className="text-[10px] text-stone-400 font-medium font-sans">
+                          {isEn ? 'Scheduled meals' : 'Planirani obroci'}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-extrabold text-theme-primary bg-theme-accent-light px-2 py-0.5 rounded-lg shrink-0 font-sans">
+                        {day.dailyCalories} kcal
+                      </span>
+                    </div>
+
+                    {/* Meal Slots List */}
+                    <div className="space-y-2.5 font-sans">
+                      {([
+                        { key: 'dorucak', label: isEn ? 'Breakfast' : 'Doručak', emoji: '🌅', color: 'border-l-amber-400 bg-amber-50/15' },
+                        { key: 'uzina', label: isEn ? 'Snack' : 'Užina', emoji: '🍎', color: 'border-l-pink-400 bg-pink-50/15' },
+                        { key: 'rucak', label: isEn ? 'Lunch' : 'Ručak', emoji: '☀️', color: 'border-l-emerald-400 bg-emerald-50/15' },
+                        { key: 'vecera', label: isEn ? 'Dinner' : 'Večera', emoji: '🌌', color: 'border-l-indigo-400 bg-indigo-50/15' }
+                      ] as const).map(({ key, label, emoji, color }) => {
+                        const meal = day.meals[key];
+                        const isOver = dragOverSlot?.dayIdx === dIdx && dragOverSlot?.mealKey === key;
+
+                        return (
+                          <div
+                            key={key}
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              if (dragOverSlot?.dayIdx !== dIdx || dragOverSlot?.mealKey !== key) {
+                                setDragOverSlot({ dayIdx: dIdx, mealKey: key });
+                              }
+                            }}
+                            onDragLeave={() => {
+                              setDragOverSlot(null);
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              setDragOverSlot(null);
+                              const recipeId = e.dataTransfer.getData('text/plain');
+                              const foundRecipe = BASE_RECIPES.find(r => r.id === recipeId);
+                              if (foundRecipe) {
+                                handleUpdateMeal(dIdx, key, foundRecipe);
+                              }
+                            }}
+                            className={`border border-stone-200/60 border-l-4 rounded-xl p-2.5 transition-all duration-300 flex flex-col justify-between gap-1 group/slot ${color} ${
+                              isOver 
+                                ? 'border-dashed border-emerald-500 scale-[1.02] bg-emerald-50/40 ring-2 ring-emerald-500/20' 
+                                : ''
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[9px] font-extrabold uppercase tracking-wider text-stone-500 flex items-center gap-1">
+                                <span>{emoji}</span> {label}
+                              </span>
+                              {meal && (
+                                <button
+                                  onClick={() => handleRemoveMealFromDay(dIdx, key)}
+                                  className="text-stone-400 hover:text-red-500 hover:bg-stone-100 rounded-md p-0.5 opacity-0 group-hover/slot:opacity-100 transition duration-150 shrink-0"
+                                  title={isEn ? "Remove meal" : "Ukloni obrok"}
+                                >
+                                  <X className="w-3 h-3 stroke-[3]" />
+                                </button>
+                              )}
+                            </div>
+
+                            {meal ? (
+                              <div className="mt-0.5 min-w-0">
+                                <p className="font-bold text-xs text-stone-800 leading-tight truncate">
+                                  {meal.title}
+                                </p>
+                                <div className="flex items-center gap-1.5 mt-0.5">
+                                  <span className="text-[8px] font-bold text-amber-700 bg-amber-50 px-1 rounded">
+                                    {meal.calories} kcal
+                                  </span>
+                                  <span className="text-[8px] text-stone-400">
+                                    {meal.prepTime}
+                                  </span>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="py-2.5 border border-dashed border-stone-200 rounded-lg text-center mt-1">
+                                <span className="text-[9px] text-stone-400 font-medium">
+                                  {isOver ? (isEn ? 'Drop here!' : 'Spusti obrok!') : (isEn ? '+ Drag or Add' : '+ Prevuci')}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-stone-100 mt-4 flex items-center justify-between text-[10px] font-sans">
+                    <div className="text-stone-400">
+                      {isEn ? 'Protein:' : 'Proteini:'} <span className="font-bold text-stone-700">{day.dailyProtein}g</span>
+                    </div>
+                    <div className="text-stone-400">
+                      {isEn ? 'Fat:' : 'Masti:'} <span className="font-bold text-stone-700">{day.dailyFat}g</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </div>
+      )}
+
+      {/* MOBILE QUICK ASSIGN MODAL */}
+      {mobileAssigningRecipe && (
+        <div className="fixed inset-0 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" id="mobile-assign-modal">
+          <div className="bg-white rounded-3xl border border-stone-100 max-w-md w-full overflow-hidden shadow-2xl flex flex-col p-6 space-y-4">
+            <div className="flex justify-between items-center border-b border-stone-100 pb-3">
+              <h3 className="font-display font-extrabold text-base text-stone-900">
+                {isEn ? 'Schedule Recipe' : 'Rasporedi recept'}
+              </h3>
+              <button onClick={() => setMobileAssigningRecipe(null)} className="p-1 hover:bg-stone-100 rounded-lg transition">
+                <X className="w-5 h-5 text-stone-500" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3 bg-stone-50 p-3 rounded-2xl border border-stone-100 font-sans">
+              <img
+                src={getLocalRecipeImagePath(mobileAssigningRecipe.title)}
+                alt={mobileAssigningRecipe.title}
+                referrerPolicy="no-referrer"
+                className="w-12 h-12 rounded-xl object-cover shrink-0 border border-stone-200"
+                onError={(e) => {
+                  const currentSrc = e.currentTarget.src;
+                  const fallback = mobileAssigningRecipe.imageUrl || getBestImageForRecipe(mobileAssigningRecipe.title, mobileAssigningRecipe.category, mobileAssigningRecipe.ingredients);
+                  if (!currentSrc.includes(fallback)) {
+                    e.currentTarget.src = fallback;
+                  } else {
+                    e.currentTarget.src = 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=600&q=80';
+                  }
+                }}
+              />
+              <div className="min-w-0">
+                <h4 className="font-bold text-sm text-stone-950 leading-tight truncate">{mobileAssigningRecipe.title}</h4>
+                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded mt-1 inline-block">
+                  {mobileAssigningRecipe.calories} kcal
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-3 font-sans">
+              {/* Day selection */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-stone-500 uppercase">
+                  {isEn ? 'Select Day' : 'Izaberi Dan'}
+                </label>
+                <select
+                  value={mobileAssignDayIdx}
+                  onChange={(e) => setMobileAssignDayIdx(parseInt(e.target.value))}
+                  className="w-full p-2.5 rounded-xl border border-stone-200 text-sm font-medium focus:outline-none focus:border-emerald-600 bg-white"
+                >
+                  {mealPlan.days.map((day, idx) => (
+                    <option key={idx} value={idx}>
+                      {day.dayName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Meal slot selection */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-stone-500 uppercase">
+                  {isEn ? 'Select Meal' : 'Izaberi Obrok'}
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {([
+                    { key: 'dorucak', label: isEn ? 'Breakfast 🌅' : 'Doručak 🌅' },
+                    { key: 'uzina', label: isEn ? 'Snack 🍎' : 'Užina 🍎' },
+                    { key: 'rucak', label: isEn ? 'Lunch ☀️' : 'Ručak ☀️' },
+                    { key: 'vecera', label: isEn ? 'Dinner 🌌' : 'Večera 🌌' }
+                  ] as const).map(({ key, label }) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setMobileAssignMealKey(key)}
+                      className={`py-2 px-3 rounded-xl border font-bold text-xs transition ${
+                        mobileAssignMealKey === key
+                          ? 'bg-[#1E3932] text-[#EBE5D9] border-[#1E3932]'
+                          : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-3 font-sans">
+              <button
+                onClick={() => setMobileAssigningRecipe(null)}
+                className="flex-1 bg-white border border-stone-200 text-stone-700 font-bold py-2.5 rounded-xl text-xs hover:bg-stone-50 transition"
+              >
+                {isEn ? 'Cancel' : 'Otkaži'}
+              </button>
+              <button
+                onClick={() => {
+                  handleUpdateMeal(mobileAssignDayIdx, mobileAssignMealKey, mobileAssigningRecipe);
+                  setMobileAssigningRecipe(null);
+                }}
+                className="flex-1 bg-[#1E3932] text-white font-bold py-2.5 rounded-xl text-xs hover:bg-emerald-950 transition shadow-xs"
+              >
+                {isEn ? 'Schedule' : 'Rasporedi'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

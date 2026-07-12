@@ -13,6 +13,7 @@ interface ShoppingListViewProps {
   onRemoveItem: (id: string) => void;
   onAddItem: (name: string) => void;
   onClearAll: () => void;
+  onClearChecked: () => void;
   language?: 'sr' | 'en';
 }
 
@@ -22,6 +23,7 @@ export default function ShoppingListView({
   onRemoveItem, 
   onAddItem, 
   onClearAll,
+  onClearChecked,
   language = 'sr'
 }: ShoppingListViewProps) {
   const [inputValue, setInputValue] = useState('');
@@ -69,13 +71,24 @@ export default function ShoppingListView({
         </div>
 
         {items.length > 0 && (
-          <button
-            id="clear-all-shopping-items"
-            onClick={onClearAll}
-            className="text-xs font-semibold text-rose-500 hover:text-rose-600 hover:bg-rose-50 border border-rose-100 py-2 px-3.5 rounded-xl transition flex items-center gap-1"
-          >
-            <Trash2 className="w-3.5 h-3.5" /> {isEn ? 'Clear all' : 'Obriši sve'}
-          </button>
+          <div className="flex gap-2 flex-wrap w-full md:w-auto">
+            {checkedCount > 0 && (
+              <button
+                id="clear-checked-shopping-items"
+                onClick={onClearChecked}
+                className="text-xs font-semibold text-amber-700 hover:text-amber-800 hover:bg-amber-50 border border-amber-200 py-2 px-3.5 rounded-xl transition flex items-center gap-1 cursor-pointer"
+              >
+                <CheckCircle className="w-3.5 h-3.5" /> {isEn ? 'Clear checked' : 'Obriši kupljeno'}
+              </button>
+            )}
+            <button
+              id="clear-all-shopping-items"
+              onClick={onClearAll}
+              className="text-xs font-semibold text-rose-500 hover:text-rose-600 hover:bg-rose-50 border border-rose-100 py-2 px-3.5 rounded-xl transition flex items-center gap-1 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" /> {isEn ? 'Clear all' : 'Obriši sve'}
+            </button>
+          </div>
         )}
       </div>
 

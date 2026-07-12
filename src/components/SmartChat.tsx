@@ -32,11 +32,21 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
   }, [language]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Auto-scroll to bottom of chat
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
+
+  // Auto-resize textarea height as user types or pastes content
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 200)}px`;
+    }
+  }, [userInput]);
 
   const handleSendMessage = async (textToSend: string) => {
     if (!textToSend.trim() || isLoading) return;
@@ -325,21 +335,34 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
           e.preventDefault();
           handleSendMessage(userInput);
         }}
-        className="p-4 bg-white border-t border-stone-200/60 flex gap-3 items-center"
+        className="p-4 bg-white border-t border-stone-200/60 flex gap-3 items-end"
         id="chat-input-form"
       >
-        <input
-          type="text"
-          value={userInput}
-          onChange={(e) => setUserInput(e.target.value)}
-          disabled={isLoading}
-          placeholder="Opiši šta ti se jede ili unesi sastojke..."
-          className="flex-1 bg-stone-100 border border-stone-200 rounded-2xl px-4 py-3 text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3932]/20 focus:border-[#1E3932] transition disabled:opacity-50"
-        />
+        <div className="flex-1 flex flex-col min-w-0">
+          <textarea
+            ref={textareaRef}
+            value={userInput}
+            onChange={(e) => setUserInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage(userInput);
+              }
+            }}
+            disabled={isLoading}
+            placeholder="Opiši šta ti se jede, unesi sastojke ili kopiraj i nalepi recept koji želiš da prilagodimo zdravijoj verziji..."
+            rows={1}
+            className="w-full bg-stone-100 border border-stone-200 rounded-2xl px-4 py-3 text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3932]/20 focus:border-[#1E3932] transition disabled:opacity-50 resize-none min-h-[46px] max-h-[180px] overflow-y-auto leading-relaxed"
+            style={{ height: 'auto' }}
+          />
+          <span className="text-[10px] text-stone-400 mt-1.5 px-1 font-semibold hidden sm:inline">
+            Pritisni <span className="text-stone-500">Enter</span> za slanje, ili <span className="text-stone-500">Shift + Enter</span> za novi red
+          </span>
+        </div>
         <button
           type="submit"
           disabled={!userInput.trim() || isLoading}
-          className="bg-[#1E3932] hover:bg-[#2D5047] text-[#C9E265] disabled:bg-stone-100 disabled:text-stone-400 w-11 h-11 rounded-2xl flex items-center justify-center transition shrink-0 cursor-pointer shadow-sm"
+          className="bg-[#1E3932] hover:bg-[#2D5047] text-[#C9E265] disabled:bg-stone-100 disabled:text-stone-400 w-11 h-11 rounded-2xl flex items-center justify-center transition shrink-0 cursor-pointer shadow-sm mb-0 sm:mb-[22px]"
         >
           <Send className="w-4 h-4" />
         </button>

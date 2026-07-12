@@ -370,6 +370,11 @@ export default function App() {
     saveToLocalStorage([]);
   };
 
+  const handleClearCheckedShoppingList = () => {
+    const updated = shoppingItems.filter(item => !item.checked);
+    saveToLocalStorage(updated);
+  };
+
   // Filter recipes logic
   const activeBaseRecipes = language === 'en' ? BASE_RECIPES_EN : BASE_RECIPES;
   const translatedUserRecipes = userRecipes.map(recipe => language === 'en' ? translateRecipeToEnglish(recipe) : recipe);
@@ -1195,6 +1200,7 @@ export default function App() {
               onRemoveItem={handleRemoveShoppingItem}
               onAddItem={handleAddCustomShoppingItem}
               onClearAll={handleClearShoppingList}
+              onClearChecked={handleClearCheckedShoppingList}
               language={language}
             />
           </div>
