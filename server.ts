@@ -488,61 +488,186 @@ Vrati rezultat isključivo u sledećem JSON formatu:
   }
 });
 
-// 3. Endpoint for Chat Food desc to 3 Variants Generation
+// 4. Endpoint for Recipe Macro Optimization
+app.post('/api/optimize-recipe-macros', async (req, res) => {
+  const { recipeTitle, ingredients, protein, carbs, fat, calories, goal = 'mrsavljenje' } = req.body;
+  
+  if (!recipeTitle || !ingredients) {
+    return res.status(400).json({ error: 'Nedostaju podaci o receptu.' });
+  }
+
+  const p = Number(protein) || 0;
+  const c = Number(carbs) || 0;
+  const f = Number(fat) || 0;
+  const cal = Number(calories) || (p * 4 + c * 4 + f * 9) || 300;
+
+  const totalG = p + c + f || 1;
+  const currentPpct = Math.round((p / totalG) * 100);
+  const currentCpct = Math.round((c / totalG) * 100);
+  const currentFpct = Math.max(0, 100 - currentPpct - currentCpct);
+
+  try {
+    const ai = getGeminiClient();
+
+    const targetPctStr = goal === 'mrsavljenje' 
+      ? '35% Proteina, 40% Ugljenih hidrata, 25% Masti (Cilj: Mršavljenje & Sitost)'
+      : goal === 'misici'
+      ? '35% Proteina, 45% Ugljenih hidrata, 20% Masti (Cilj: Izgradnja Mišića)'
+      : '30% Proteina, 45% Ugljenih hidrata, 25% Masti (Cilj: Balans & Održavanje)';
+
+    const prompt = `Kao stručni nutricionista, analiziraj ovaj recept i prilagodi ga tako da obrok tačno dostiže preporučeni procentualni odnos makronutrijenata: ${targetPctStr}.
+
+Naziv recepta: "${recipeTitle}"
+Trenutni sastojci: ${JSON.stringify(ingredients)}
+Trenutni makronutrijenti:
+- Proteini: ${p}g (${currentPpct}%)
+- Ugljeni hidrati: ${c}g (${currentCpct}%)
+- Masti: ${f}g (${currentFpct}%)
+- Ukupno kalorija: ${cal} kcal
+
+Zadatak:
+1. Izračunaj šta je potrebno dodati ili modifikovati u receptu da bi se dospelo na tražene procente (${targetPctStr}).
+2. Napiši novu preračunatu listu sastojaka ("adjustedIngredients") i novu listu konkretnih stručnih saveta/izmene ("adjustmentSteps").
+3. Odredi nove tačne vrednosti u gramima ("adjustedProtein", "adjustedCarbs", "adjustedFat", "adjustedCalories").
+4. Napiši kratko stručno objašnjenje na srpskom ("nutriExplanation").
+
+Odgovori isključivo u sledećem JSON formatu:
+{
+  "targetPct": { "protein": 35, "carbs": 40, "fat": 25 },
+  "currentPct": { "protein": ${currentPpct}, "carbs": ${currentCpct}, "fat": ${currentFpct} },
+  "adjustedProtein": 32,
+  "adjustedCarbs": 36,
+  "adjustedFat": 10,
+  "adjustedCalories": 362,
+  "adjustedIngredients": [
+    "Sastojak 1...",
+    "+ 70g nemasnog mladog sira (0.5% masti) za dodatak proteina",
+    "Smanjena količina testenine/pirinča sa 80g na 55g"
+  ],
+  "adjustmentSteps": [
+    "Povećan udeo proteina dodavanjem nemasnog mladog sira (+14g proteina).",
+    "Prilagođena porcija ugljenih hidrata radi spriječavanja insulinskog skoka."
+  ],
+  "nutriExplanation": "Prilagođavanjem sastojaka recept dostiže optimalan balans od 35% proteina, 40% ugljenih hidrata i 25% masti..."
+}`;
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.5-flash',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+        temperature: 0.7,
+      },
+    });
+
+    const text = response.text || '{}';
+    const optData = JSON.parse(text.trim());
+    return res.json(optData);
+
+  } catch (error: any) {
+    console.log('[Info] Optimize-Recipe-Macros: Koristim lokalni kalkulator.');
+
+    // Local math fallback calculation
+    let targetPpct = 35;
+    let targetCpct = 40;
+    let targetFpct = 25;
+
+    if (goal === 'odrzavanje') {
+      targetPpct = 30; targetCpct = 47; targetFpct = 23;
+    } else if (goal === 'misici') {
+      targetPpct = 35; targetCpct = 45; targetFpct = 20;
+    }
+
+    // Estimate new grams based on current calories
+    const targetPcal = cal * (targetPpct / 100);
+    const targetCcal = cal * (targetCpct / 100);
+    const targetFcal = cal * (targetFpct / 100);
+
+    const newP = Math.round(targetPcal / 4);
+    const newC = Math.round(targetCcal / 4);
+    const newF = Math.round(targetFcal / 9);
+
+    const pDiff = newP - p;
+    const cDiff = newC - c;
+
+    const newIngredients = [...ingredients];
+    const steps = [];
+
+    if (pDiff > 3) {
+      const addedQty = Math.round(pDiff * 4.5);
+      newIngredients.push(`+ ${addedQty}g nemasnog mladog sira (0.5% masti) ili 2 belanceta (za +${pDiff}g proteina)`);
+      steps.push(`Dodato ~${addedQty}g nemasnog mladog sira kako bi se proteini podigli sa ${currentPpct}% na ${targetPpct}%.`);
+    }
+
+    if (cDiff < -3) {
+      steps.push(`Količina ugljenohidratne baze (pirinač/hleb/testenina) smanjena je za ~${Math.abs(cDiff * 2)}g kako bi se udeo ugljenih hidrata doveo na idealnih ${targetCpct}%.`);
+    } else if (cDiff > 3) {
+      newIngredients.push(`+ ${Math.round(cDiff * 1.5)}g ovsenih pahuljica ili integralnog pirinča za stabilnu energiju`);
+      steps.push(`Dodata manja količina složenih ugljenih hidrata (+${cDiff}g) radi postizanja punog balansa energije.`);
+    }
+
+    return res.json({
+      targetPct: { protein: targetPpct, carbs: targetCpct, fat: targetFpct },
+      currentPct: { protein: currentPpct, carbs: currentCpct, fat: currentFpct },
+      adjustedProtein: newP,
+      adjustedCarbs: newC,
+      adjustedFat: newF,
+      adjustedCalories: cal,
+      adjustedIngredients: newIngredients,
+      adjustmentSteps: steps.length > 0 ? steps : ["Recept već ima idealno balansiran odnos makronutrijenata!"],
+      nutriExplanation: `Prilagođavanjem sastojaka recept je optimizovan na tačnih ${targetPpct}% proteina, ${targetCpct}% ugljenih hidrata i ${targetFpct}% zdravih masti.`
+    });
+  }
+});
+
+// 5. Default static route server setup
 app.post('/api/generate-variants', async (req, res) => {
   const { description } = req.body;
   if (!description) {
-    return res.status(400).json({ error: 'Molimo unesite opis šta biste jeli.' });
+    return res.status(400).json({ error: 'Molimo unesite opis šta biste jeli ili pitanje o ishrani.' });
   }
 
   try {
     const ai = getGeminiClient();
 
-    const prompt = `Korisnik želi da pojede nešto i opisao je svoju želju na sledeći način:
+    const prompt = `Ti si stručni, mio i autoritativni diplomirani nutricionista i savetnik za zdravu ishranu. Pratiš najnovije smernice i pravila zdrave i balansirane ishrane (prirodni celi sastojci, spremanje bez suvišnih prženih ulja i zaprški, dinstanje na vodi, proteinska stabilnost, izbegavanje rafinisanog šećera i belog pšeničnog brašna, pravilno hemijsko kombinovanje namirnica).
+
+Korisnik je u čatu napisao sledeću poruku:
 "${description}"
 
-Ti si stručni nutricionista i kuvar koji prati najnovije smernice i pravila zdrave i balansirane ishrane (zdravo, bez suvišnih ulja i zaprški, prirodni, celi sastojci, proteinski balansirani obroci, dosta povrća, bez pšeničnog brašna, bez šećera). Na osnovu korisnikovog opisa, predloži tačno 3 različite varijante obroka koje odgovaraju njegovoj želji i ovim zdravim principima.
+Zadatak:
+1. Utvrdi prirodu korisnikove poruke:
+   - Ako je poruka OPŠTE PITANJE O ISHRANI, NUTRICIONIZMU ILI DIJETETICI (npr. "zašto ne valja zaprška", "da li smem jaja uveče", "koliko vode treba da pijem", "kako iskombinovati proteine i ugljene hidrate", "šta su makronutrijenti"):
+     - U polju "replyText" daj stručan, detaljan i srdačan odgovor na srpskom jeziku koji objašnjava biohemijske i fiziološke procese, pravila ishrane i dotične savete.
+     - Polje "variants" u tom slučaju ostavi kao prazan niz [].
+   - Ako poruka traži IDEJE ZA OBROK, ZDRAVI RECEPT ILI PRILAGOĐAVANJE SASTOJAKA (npr. "šta da skuvam sa tikvicama", "daj mi ideju za doručak sa jajima", "zdrav slatkiš sa bananom"):
+     - U polju "replyText" napiši uvodnu poruku: "Evo 3 zdrave i balansirane varijante obroka koje sam pripremio na osnovu tvog opisa:"
+     - U polju "variants" generiši tačno 3 detaljne, zdrave i balansirane varijante obroka.
 
-Svaka od 3 varijante mora biti bogata, informativna i stručna. Za svaku ponudi precizne i tehnološki ispravne korake pripreme, napredne ideje za kulinarska poboljšanja (npr. dodatak prebiotskih vlakana poput psilijuma za teksturu, prirodna karamelizacija voća, dodatak hrskavog kontrasta) i na kraju zabavnu/naučnu činjenicu o sastojcima ili biohemijskom uticaju jela (kazein, likopen, beta-karoten, stabilizacija šećera u krvi).
-
-Vrati rezultat isključivo u sledećem JSON formatu:
+Svaka varijanta u "variants" nizu (kada postoji) mora sadržati sledeća polja:
 {
-  "variants": [
-    {
-      "name": "[Kreativan naziv varijante, npr. Fit-Sufle sa kajsijama i kazeinom]",
-      "description": "[Detaljniji privlačan opis jela i zašto je odličan izbor za zdravlje]",
-      "ingredients": [
-        "[Sastojak 1 sa količinom, npr. 200g nemasnog mladog sira (0.5% masti)]",
-        "[Sastojak 2 sa količinom, npr. 1 belance i 1 žumance]"
-      ],
-      "prepTime": "[Vreme pripreme, npr. 25 min]",
-      "calories": 280,
-      "nutrition": {
-        "protein": "[npr. 24g]",
-        "carbs": "[npr. 12g]",
-        "fat": "[npr. 4g]"
-      },
-      "instructions": [
-        "[Precizan korak 1, npr. Rernu zagrejte na 175°C i odvojite belance od žumanca za vazdušastu penu...]",
-        "[Precizan korak 2, npr. Izmiksajte nemasni sir, žumance i steviju sa kokosovim brašnom...]",
-        "[Precizan korak 3, npr. Nežno špatulom umešajte sneg od belanaca u bazu od sira...]"
-      ],
-      "improvements": [
-        "[Ideja 1 na SRPSKOM, npr. Stabilnija tekstura uz pola kašičice psilijum ljuspica koje savršeno vezuju tečnost]",
-        "[Ideja 2 na SRPSKOM, npr. Karamelizovane kajsije bez šećera - blago prodinstane na tiganju sa cimetom]",
-        "[Ideja 3 na SRPSKOM, npr. Crunchy kontrast dodavanjem seckanih pečenih badema na sam vrh pre pečenja]"
-      ],
-      "improvementsEn": [
-        "[Idea 1 in ENGLISH, e.g. A more stable texture with half a teaspoon of psyllium husk which perfectly binds liquids]",
-        "[Idea 2 in ENGLISH, e.g. Caramelized apricots sugar-free - lightly sautéed in a pan with cinnamon]",
-        "[Idea 3 in ENGLISH, e.g. Crunchy contrast by adding chopped roasted almonds on top before baking]"
-      ],
-      "funFact": "[Zabavna i naučna činjenica na SRPSKOM, npr. Pečenjem kajsija raste nivo antioksidanasa (beta-karoten, likopen), dok kazein iz sira obezbeđuje sporo otpuštanje aminokiselina tokom 7-8 sati, čineći ga idealnim obrokom pred spavanje]",
-      "funFactEn": "[Fun and scientific fact in ENGLISH, e.g. Baking apricots increases antioxidant levels (beta-carotene, lycopene), while casein from cheese provides gradual amino acid release over 7-8 hours, making it an ideal pre-sleep meal]"
-    }
-  ]
+  "name": "[Kreativan naziv varijante na srpskom]",
+  "description": "[Detaljniji opis jela i zašto je odličan izbor za zdravlje]",
+  "ingredients": ["[Sastojak 1 sa količinom]", "[Sastojak 2]"],
+  "prepTime": "[Vreme pripreme, npr. 20 min]",
+  "calories": 280,
+  "nutrition": {
+    "protein": "[npr. 24g]",
+    "carbs": "[npr. 12g]",
+    "fat": "[npr. 4g]"
+  },
+  "instructions": ["[Korak 1]", "[Korak 2]"],
+  "improvements": ["[Ideja 1 na SRPSKOM]", "[Ideja 2 na SRPSKOM]"],
+  "improvementsEn": ["[Idea 1 in ENGLISH]", "[Idea 2 in ENGLISH]"],
+  "funFact": "[Zabavna/naučna činjenica na SRPSKOM]",
+  "funFactEn": "[Fun/scientific fact in ENGLISH]"
 }
-Sve tri varijante moraju biti izuzetno bogate, detaljne, zdrave i idealno prilagođene onome što je korisnik opisao. Odgovori isključivo u gorenavedenoj JSON strukturi sa traženim dvojezičnim poljima. Opisi i nazivi jela mogu biti na srpskom, ali poboljšanja (improvements/improvementsEn) i činjenice (funFact/funFactEn) moraju biti dvojezični.`;
+
+Odgovori ISKLJUČIVO u sledećoj JSON strukturi bez markdown oznaka:
+{
+  "replyText": "[Vaš tekstualni odgovor na pitanje ili uvod u recepte]",
+  "variants": [ ... ]
+}`;
 
     const response = await ai.models.generateContent({
       model: 'gemini-3.5-flash',
@@ -557,8 +682,24 @@ Sve tri varijante moraju biti izuzetno bogate, detaljne, zdrave i idealno prilag
     const variantsData = JSON.parse(text.trim());
     return res.json(variantsData);
   } catch (error: any) {
-    console.log('[Info] Varijante-Jela: Koristim lokalni šablon.');
+    console.log('[Info] Varijante-Jela/Nutri-Savet: Koristim lokalni šablon.');
+
+    const descLower = description.toLowerCase();
+    const isQuestion = descLower.includes('zašto') || descLower.includes('zasto') || 
+                       descLower.includes('kako') || descLower.includes('da li') || 
+                       descLower.includes('koliko') || descLower.includes('razlika') ||
+                       descLower.includes('savet') || descLower.includes('voda') ||
+                       descLower.includes('ulje') || descLower.includes('protein');
+
+    if (isQuestion) {
+      return res.json({
+        replyText: `Kao vaš Nutri savetnik, evo odgovora vezanog za vaše pitanje: "${description}":\n\nU zdravoj ishrani ključ leži u stabilnom nivou glukoze u krvi i smanjenju sistemske inflamacije. Namirnice pripremajte bez prženja na ulju (dinstajte na vodi), izbegavajte pšenično brašno i industrijski šećer, a proteine kombinujte sa dosta zelenog povrća. Pravilna hidratacija (voda i nezaslađeni biljni čajevi) omogućava lakšu detoksikaciju i bolji rad metabolizma!`,
+        variants: []
+      });
+    }
+
     const variantsData = {
+      replyText: "Evo 3 zdrave varijante obroka koje sam pripremio na osnovu tvog opisa:",
       variants: [
         {
           name: `Zdrava Fit Varijanta: ${description}`,

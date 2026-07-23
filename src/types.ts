@@ -44,6 +44,9 @@ export interface MealItem {
   ingredients: string[];
   calories: number;
   prepTime: string;
+  protein?: number;
+  carbs?: number;
+  fat?: number;
 }
 
 export interface DayPlan {

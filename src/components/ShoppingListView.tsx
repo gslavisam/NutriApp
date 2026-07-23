@@ -59,7 +59,7 @@ export default function ShoppingListView({
       {/* Header Panel */}
       <div className="bg-white border border-stone-100 rounded-[2.5rem] p-6 md:p-8 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <span className="text-xs font-bold text-[#1E3932] bg-[#D9E9D5] px-3 py-1 rounded-full uppercase tracking-wider">
+          <span className="text-xs font-bold text-theme-primary bg-theme-accent-light px-3 py-1 rounded-full uppercase tracking-wider">
             {isEn ? 'Stock & Planning' : 'Zalihe & Planiranje'}
           </span>
           <h2 className="font-display font-bold text-2xl text-stone-950 mt-1 flex items-center gap-2">
@@ -101,7 +101,7 @@ export default function ShoppingListView({
           </div>
           <div className="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
             <div 
-              className="bg-[#1E3932] h-full transition-all duration-300"
+              className="bg-theme-primary h-full transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             ></div>
           </div>
@@ -116,12 +116,12 @@ export default function ShoppingListView({
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           placeholder={isEn ? "Add a new ingredient to the list (e.g. 500g raspberries)..." : "Dodaj novu namirnicu u listu (npr. 500g malina)..."}
-          className="flex-grow bg-white border border-stone-200 rounded-2xl px-4 py-3 text-xs focus:outline-none focus:border-[#1E3932] focus:ring-2 focus:ring-[#1E3932]/10"
+          className="flex-grow bg-white border border-stone-200 rounded-2xl px-4 py-3 text-xs focus:outline-none focus:border-theme-primary focus:ring-2 focus:ring-theme-primary/10"
         />
         <button
           type="submit"
           id="add-shopping-item-btn"
-          className="bg-[#1E3932] hover:bg-[#2D5047] text-white font-bold text-xs px-5 rounded-2xl transition flex items-center gap-1 shrink-0"
+          className="bg-theme-primary hover:bg-theme-primary-hover text-white font-bold text-xs px-5 rounded-2xl transition flex items-center gap-1 shrink-0"
         >
           <Plus className="w-4 h-4" /> {isEn ? 'Add' : 'Dodaj'}
         </button>
@@ -143,8 +143,8 @@ export default function ShoppingListView({
                     id={`toggle-item-checkbox-${item.id}`}
                     className={`w-5.5 h-5.5 rounded-md border-2 flex items-center justify-center transition ${
                       item.checked 
-                        ? 'bg-[#1E3932] border-[#1E3932] text-[#C9E265]' 
-                        : 'border-stone-300 group-hover:border-[#1E3932]'
+                        ? 'bg-theme-primary border-theme-primary text-theme-accent' 
+                        : 'border-stone-300 group-hover:border-theme-primary'
                     }`}
                   >
                     {item.checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -187,11 +187,11 @@ export default function ShoppingListView({
           <button
             id="copy-shopping-list-btn"
             onClick={copyToClipboard}
-            className="bg-[#D9E9D5] hover:bg-[#c3d5bf] text-[#1E3932] border border-[#1E3932]/10 font-bold text-xs py-3.5 px-6 rounded-2xl transition flex items-center gap-2 shadow-xs"
+            className="bg-theme-accent-light hover:bg-theme-accent text-theme-primary border border-theme-primary/10 font-bold text-xs py-3.5 px-6 rounded-2xl transition flex items-center gap-2 shadow-xs"
           >
             {copied ? (
               <>
-                <Check className="w-4 h-4 text-[#1E3932]" /> {isEn ? 'Copied!' : 'Kopirano!'}
+                <Check className="w-4 h-4 text-theme-primary" /> {isEn ? 'Copied!' : 'Kopirano!'}
               </>
             ) : (
               <>

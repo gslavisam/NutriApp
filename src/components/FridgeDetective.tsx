@@ -691,12 +691,12 @@ function RecipeAnalysisCard({
         {/* Recipe info */}
         <div className="space-y-1.5 flex-grow">
           <div className="flex flex-wrap gap-2 items-center">
-            <span className="text-[9px] font-bold text-[#1E3932] bg-[#D9E9D5] px-2 py-0.5 rounded-full uppercase tracking-wider">
+            <span className="text-[9px] font-bold text-theme-primary bg-theme-accent-light px-2 py-0.5 rounded-full uppercase tracking-wider">
               {recipe.category === 'moji-recepti' ? (isEn ? 'My Recipes 📝' : 'Moji Recepti 📝') : (isEn ? getCategoryDisplayName(recipe.category, true) : recipe.category)}
             </span>
             <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
               percent === 100 
-                ? 'bg-emerald-50 text-emerald-800' 
+                ? 'bg-theme-accent-light text-theme-primary border border-theme-accent-border/30' 
                 : percent >= 60 
                   ? 'bg-amber-50 text-amber-800' 
                   : 'bg-stone-50 text-stone-600'
@@ -718,7 +718,7 @@ function RecipeAnalysisCard({
         <div className="flex sm:flex-col items-start sm:items-end gap-2 w-full sm:w-auto shrink-0 justify-between sm:justify-start border-t sm:border-t-0 pt-3 sm:pt-0 border-stone-100">
           <button
             onClick={onToggleExpand}
-            className="text-xs font-semibold text-[#1E3932] bg-[#D9E9D5]/40 hover:bg-[#D9E9D5]/80 py-1.5 px-3 rounded-xl transition flex items-center gap-1"
+            className="text-xs font-semibold text-theme-primary bg-theme-accent-light/40 hover:bg-theme-accent-light/80 py-1.5 px-3 rounded-xl transition flex items-center gap-1"
           >
             {isExpanded ? (isEn ? 'Hide' : 'Sakrij') : (isEn ? 'View recipe' : 'Vidi recept')}
             {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -736,7 +736,7 @@ function RecipeAnalysisCard({
           {percent === 100 && onAddAll && (
             <button
               onClick={onAddAll}
-              className="text-[10px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/30 py-1.5 px-2.5 rounded-xl transition flex items-center gap-1"
+              className="text-[10px] font-bold text-theme-primary bg-theme-accent-light hover:bg-theme-accent border border-theme-accent-border/30 py-1.5 px-2.5 rounded-xl transition flex items-center gap-1"
             >
               {isEn ? 'To shopping list (All) 🛒' : 'U šoping listu (Sve) 🛒'}
             </button>
@@ -760,7 +760,7 @@ function RecipeAnalysisCard({
                 return (
                   <div key={idx} className="flex gap-2.5 items-start text-xs text-stone-700">
                     {matched || isTrivial ? (
-                      <span className="text-emerald-500 shrink-0 font-bold">✓</span>
+                      <span className="text-theme-primary shrink-0 font-bold">✓</span>
                     ) : (
                       <span className="text-amber-500 shrink-0 font-bold font-mono">○</span>
                     )}
@@ -783,7 +783,7 @@ function RecipeAnalysisCard({
                 const displayedStep = isEn && recipe.instructionsEn && recipe.instructionsEn[idx] ? recipe.instructionsEn[idx] : step;
                 return (
                   <li key={idx} className="flex gap-2.5">
-                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#D9E9D5] text-[#1E3932] text-[10px] font-bold shrink-0 mt-0.5">
+                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-theme-accent-light text-theme-primary text-[10px] font-bold shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
                     <span className="flex-grow">{displayedStep}</span>
@@ -966,16 +966,16 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
     <div className="space-y-6" id="reverse-calculator-view">
       
       {/* Page Header */}
-      <div className="bg-gradient-to-r from-emerald-800 to-[#1E3932] text-white p-6 md:p-8 rounded-[2rem] shadow-xs relative overflow-hidden">
+      <div className="bg-theme-primary text-theme-accent p-6 md:p-8 rounded-[2rem] shadow-xs relative overflow-hidden">
         <div className="absolute top-0 right-0 translate-x-12 -translate-y-12 w-48 h-48 bg-white/5 rounded-full blur-2xl"></div>
         <div className="max-w-3xl space-y-2">
-          <span className="text-[10px] uppercase font-bold tracking-wider bg-white/20 text-[#C9E265] py-1 px-3 rounded-full backdrop-blur-md flex items-center gap-1.5 w-fit">
+          <span className="text-[10px] uppercase font-bold tracking-wider bg-white/20 text-theme-accent py-1 px-3 rounded-full backdrop-blur-md flex items-center gap-1.5 w-fit">
             <Calculator className="w-3 h-3" /> {isEn ? 'Reverse Nutrition Calculator' : 'Reverzni kalkulator ishrane'}
           </span>
           <h2 className="font-display font-extrabold text-2xl md:text-3xl">
             {isEn ? 'Calculate Meals from What You Have at Home 🧮' : 'Izračunajte obroke iz onoga što imate kod kuće 🧮'}
           </h2>
-          <p className="text-emerald-100/85 text-xs md:text-sm leading-relaxed">
+          <p className="text-theme-accent/85 text-xs md:text-sm leading-relaxed">
             {isEn 
               ? 'Select all the ingredients you have in your kitchen pantry. The reverse calculator will instantly search the recipe database and show you what you can cook right away, or what you can make by buying just a few extra items!'
               : 'Izaberite sve namirnice koje imate na zalihama u kuhinji. Reverzni kalkulator će odmah pretražiti bazu recepata i pokazati šta možete spremiti odmah, a šta uz kupovinu samo par sitnica!'}
@@ -994,7 +994,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
             {/* Question Section Header */}
             <div className="flex justify-between items-start gap-2 border-b border-stone-100 pb-3">
               <div>
-                <span className="text-[9px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                <span className="text-[9px] font-bold text-theme-primary bg-theme-accent-light px-2 py-0.5 rounded-full uppercase tracking-wider">
                   {isEn ? 'Your Stock 🎒' : 'Vaše zalihe 🎒'}
                 </span>
                 <h3 className="font-display font-extrabold text-stone-900 text-sm mt-1 flex items-center gap-1.5">
@@ -1031,7 +1031,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
                   placeholder={isEn ? "Search ingredient list or add your own..." : "Pretraži listu sastojaka ili dodaj svoj..."}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-stone-50 border border-stone-200/85 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600/10 font-medium"
+                  className="w-full bg-stone-50 border border-stone-200/85 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:border-theme-primary focus:ring-1 focus:ring-theme-primary/10 font-medium"
                 />
               </div>
 
@@ -1040,7 +1040,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
                 <button
                   type="button"
                   onClick={() => handleAddCustom(searchQuery)}
-                  className="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/30 font-bold text-[11px] py-1.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition duration-150 animate-fade-in"
+                  className="w-full bg-theme-accent-light hover:bg-theme-accent text-theme-primary border border-theme-accent-border/30 font-bold text-[11px] py-1.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition duration-150 animate-fade-in"
                 >
                   <Plus className="w-3.5 h-3.5" /> {isEn ? 'Add ' : 'Dodaj '} "<strong>{searchQuery}</strong>" {isEn ? 'to stock' : 'na zalihe'}
                 </button>
@@ -1063,13 +1063,13 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
                           onClick={() => togglePresetStock(preset.id)}
                           className={`w-full text-left p-2 rounded-lg border text-[11px] font-semibold flex items-center justify-between transition-all ${
                             isSelected 
-                              ? 'bg-emerald-50/50 border-emerald-500/20 text-emerald-950 shadow-2xs' 
+                              ? 'bg-theme-accent-light/50 border-theme-primary/20 text-stone-900 shadow-2xs' 
                               : 'bg-white border-stone-100 text-stone-600 hover:border-stone-200'
                           }`}
                         >
                           <span className="flex items-center gap-2">
                             <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-all ${
-                              isSelected ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-stone-300 bg-white'
+                              isSelected ? 'bg-theme-primary border-theme-primary text-white' : 'border-stone-300 bg-white'
                             }`}>
                               {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                             </span>
@@ -1093,8 +1093,8 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
 
             {/* Display active/selected basket (combines presets + custom stocks!) */}
             {selectedStocks.length > 0 && (
-              <div className="p-3 bg-emerald-50/30 rounded-xl border border-emerald-100/50 space-y-2 animate-fade-in">
-                <div className="text-[9px] font-bold text-[#1E3932] uppercase tracking-wider flex justify-between">
+              <div className="p-3 bg-theme-accent-light/30 rounded-xl border border-theme-accent-border/50 space-y-2 animate-fade-in">
+                <div className="text-[9px] font-bold text-theme-primary uppercase tracking-wider flex justify-between">
                   <span>{isEn ? `Active Stock (${selectedStocks.length}):` : `Aktivne zalihe (${selectedStocks.length}):`}</span>
                 </div>
                 <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto pr-1">
@@ -1123,11 +1123,11 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
           </div>
 
           {/* AI Recipe Generator Prompt Button */}
-          <div className="bg-gradient-to-br from-[#1E3932]/10 to-emerald-50/60 border border-emerald-900/10 rounded-2xl p-4 space-y-3">
+          <div className="bg-gradient-to-br from-theme-primary/10 to-theme-accent-light/60 border border-theme-primary/10 rounded-2xl p-4 space-y-3">
             <div className="flex gap-2.5">
-              <Sparkles className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+              <Sparkles className="w-5 h-5 text-theme-primary shrink-0 mt-0.5" />
               <div>
-                <h4 className="font-bold text-xs text-emerald-900">
+                <h4 className="font-bold text-xs text-theme-primary font-display">
                   {isEn ? 'Create a completely unique AI Recipe' : 'Sastavite potpuno unikatan AI Recept'}
                 </h4>
                 <p className="text-stone-600 text-[11px] leading-relaxed mt-0.5">
@@ -1143,7 +1143,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
               className={`w-full font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-2xs transition ${
                 selectedStocks.length === 0
                   ? 'bg-stone-100 text-stone-400 cursor-not-allowed'
-                  : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                  : 'bg-theme-primary hover:bg-theme-primary-hover text-white'
               }`}
             >
               {loading ? (
@@ -1191,13 +1191,13 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
                 }}
                 className={`flex-1 py-2 px-1.5 rounded-lg text-center text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                   analysisFilter === filter.id
-                    ? 'bg-emerald-800 text-white shadow-xs'
+                    ? 'bg-theme-primary text-theme-accent shadow-xs'
                     : 'text-stone-500 hover:text-stone-950 hover:bg-stone-50'
                 }`}
               >
                 <span>{filter.label}</span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
-                  analysisFilter === filter.id ? 'bg-[#C9E265] text-[#1E3932]' : 'bg-stone-100 text-stone-600'
+                  analysisFilter === filter.id ? 'bg-theme-accent text-theme-primary' : 'bg-stone-100 text-stone-600'
                 }`}>
                   {filter.count}
                 </span>
@@ -1304,7 +1304,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
         <div className="fixed inset-0 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in overflow-y-auto">
           <div className="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-stone-100 animate-slide-up">
             {/* Header */}
-            <div className="bg-gradient-to-r from-emerald-800 to-[#1E3932] p-5 md:p-6 text-white relative flex-shrink-0">
+            <div className="bg-theme-primary p-5 md:p-6 text-theme-accent relative flex-shrink-0">
               <button 
                 onClick={() => setGeneratedRecipe(null)}
                 className="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white rounded-full p-1.5 transition"
@@ -1315,7 +1315,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
                 {isEn ? 'Culinary AI Suggestion 🕵️‍♂️✨' : 'Predlog kulinarskog AI-ja 🕵️‍♂️✨'}
               </span>
               <h3 className="font-display font-extrabold text-xl md:text-2xl mt-2 pr-8">{generatedRecipe.title}</h3>
-              <div className="flex gap-4 mt-4 text-[11px] text-emerald-100 font-mono">
+              <div className="flex gap-4 mt-4 text-[11px] text-theme-accent/90 font-mono">
                 <span>⏰ {generatedRecipe.prepTime} min</span>
                 <span>🔥 {generatedRecipe.calories} kcal</span>
                 <span>⭐ {isEn ? (generatedRecipe.difficulty === 'Lako' ? 'Easy' : generatedRecipe.difficulty === 'Srednje' ? 'Medium' : 'Advanced') : generatedRecipe.difficulty}</span>
@@ -1353,7 +1353,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
                   <ul className="space-y-1">
                     {generatedRecipe.ingredients.map((ing, idx) => (
                       <li key={idx} className="text-xs text-stone-600 flex items-start gap-1.5">
-                        <span className="text-emerald-600 font-bold">•</span>
+                        <span className="text-theme-primary font-bold">•</span>
                         <span>{ing}</span>
                       </li>
                     ))}
@@ -1366,7 +1366,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
                   <ol className="space-y-2">
                     {generatedRecipe.instructions.map((step, idx) => (
                       <li key={idx} className="text-xs text-stone-600 flex gap-2">
-                        <span className="flex items-center justify-center w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold shrink-0 mt-0.5">
+                        <span className="flex items-center justify-center w-4 h-4 rounded-full bg-theme-accent-light text-theme-primary text-[9px] font-extrabold shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
                         <span>{step}</span>
@@ -1378,7 +1378,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
 
               {generatedRecipe.chefRemark && (
                 <div className="bg-stone-50 border border-stone-200/50 p-4 rounded-xl flex gap-3 text-xs text-stone-600">
-                  <Coffee className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <Coffee className="w-5 h-5 text-theme-primary shrink-0 mt-0.5" />
                   <div>
                     <h5 className="font-bold text-stone-900 text-[10px] uppercase">
                       {isEn ? "Chef's Remark 👨‍🍳" : 'Komentar Šefa Kuhinje 👨‍🍳'}
@@ -1414,7 +1414,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
                   handleAddRecipeIngredients();
                   setGeneratedRecipe(null);
                 }}
-                className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs transition flex items-center gap-1 shadow-2xs"
+                className="px-4 py-2 bg-theme-primary hover:bg-theme-primary-hover text-white font-bold rounded-xl text-xs transition flex items-center gap-1 shadow-2xs"
               >
                 {isEn ? 'Add to shopping list 🛒' : 'Dodaj u šoping listu 🛒'}
               </button>
@@ -1428,7 +1428,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
         <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center z-50 animate-fade-in">
           <div className="bg-white p-6 rounded-2xl shadow-xl border border-stone-100 flex flex-col items-center justify-center max-w-sm text-center">
             <div className="relative w-12 h-12 mb-4">
-              <div className="w-12 h-12 border-4 border-emerald-500/20 border-t-emerald-600 rounded-full animate-spin absolute inset-0"></div>
+              <div className="w-12 h-12 border-4 border-theme-primary/20 border-t-theme-primary rounded-full animate-spin absolute inset-0"></div>
               <div className="absolute inset-0 flex items-center justify-center text-lg">🧠</div>
             </div>
             <h4 className="font-bold text-stone-900 text-sm">
@@ -1444,7 +1444,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
       {/* Toast notifications */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 bg-stone-950 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 z-50 animate-fade-in border border-stone-800">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 font-bold" />
+          <CheckCircle2 className="w-4 h-4 text-theme-primary font-bold" />
           <span className="text-sm font-semibold">{toastMessage}</span>
         </div>
       )}

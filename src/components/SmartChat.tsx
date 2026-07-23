@@ -11,10 +11,10 @@ interface SmartChatProps {
 }
 
 const PRESET_PROMPTS = [
-  { text: 'Pojela bih nešto lagano sa tikvicama za večeru 🥒', label: 'Laka večera' },
-  { text: 'Ideja za zdrav doručak sa jajima i povrćem 🍳', label: 'Proteinski doručak' },
-  { text: 'Brzi zdravi slatkiš sa bananom i bademima 🍌', label: 'Zdrava užina' },
-  { text: 'Ručak od tunjevine i leblebije bez prženja na ulju 🐟', label: 'Laki ručak' }
+  { text: 'Zašto je dinstanje na vodi zdravije od prženja na ulju? 💧', label: 'Dinstanje na vodi' },
+  { text: 'Koliko proteina i ugljenih hidrata je potrebno dnevno za mršavljenje? 📊', label: 'Dnevni makro unos' },
+  { text: 'Pojela bih nešto lagano sa tikvicama za večeru 🥒', label: 'Recept: Laka večera' },
+  { text: 'Ideja za zdrav doručak sa jajima i povrćem 🍳', label: 'Recept: Proteinski doručak' }
 ];
 
 export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages, setMessages, language = 'sr' }: SmartChatProps) {
@@ -72,17 +72,21 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
       });
 
       if (!response.ok) {
-        throw new Error('Došlo je do greške na serveru prilikom generisanja ideja.');
+        throw new Error('Došlo je do greške na serveru prilikom obrade poruke.');
       }
 
       const data = await response.json();
       
-      if (data && Array.isArray(data.variants)) {
+      if (data) {
+        const assistantText = data.replyText || (data.variants && data.variants.length > 0 
+          ? 'Evo 3 zdrave varijante obroka koje sam pripremio na osnovu tvog opisa:' 
+          : 'Evo odgovora na vaše pitanje.');
+
         const assistantMsg: Message = {
           id: Math.random().toString(36).substring(2, 9),
           sender: 'assistant',
-          text: `Evo 3 zdrave varijante obroka koje sam pripremio na osnovu tvog opisa:`,
-          variants: data.variants,
+          text: assistantText,
+          variants: (Array.isArray(data.variants) && data.variants.length > 0) ? data.variants : undefined,
           timestamp: new Date()
         };
         setMessages(prev => [...prev, assistantMsg]);
@@ -116,19 +120,19 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
   return (
     <div className="max-w-4xl mx-auto flex flex-col h-[calc(100vh-240px)] min-h-[500px] bg-white rounded-3xl border border-stone-200/60 shadow-xl overflow-hidden" id="smart-chat-panel">
       {/* Chat Header */}
-      <div className="bg-[#1E3932] text-white p-4 md:p-6 flex items-center justify-between border-b border-stone-200/10">
+      <div className="bg-theme-primary text-theme-accent p-4 md:p-6 flex items-center justify-between border-b border-stone-200/10">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-white/10 rounded-2xl flex items-center justify-center text-xl shadow-inner">
             🤖
           </div>
           <div>
             <h2 className="font-display font-extrabold text-sm md:text-base flex items-center gap-2">
-              Pametni Nutri Chat <Sparkles className="w-4 h-4 text-[#C9E265] animate-pulse" />
+              Pametni Nutri Chat <Sparkles className="w-4 h-4 text-theme-accent animate-pulse" />
             </h2>
-            <p className="text-[10px] md:text-xs text-stone-300">Generisanje 3 zdrave varijante jela prema tvojim željama</p>
+            <p className="text-[10px] md:text-xs text-stone-300">Vaš AI nutricionista — saveti o ishrani & 3 zdrave varijante obroka</p>
           </div>
         </div>
-        <span className="text-[10px] bg-[#C9E265] text-[#1E3932] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
+        <span className="text-[10px] bg-theme-accent text-theme-primary font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
           Online
         </span>
       </div>
@@ -141,7 +145,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
             <div key={msg.id} className={`flex gap-3 ${isAssistant ? '' : 'flex-row-reverse'}`}>
               {/* Avatar */}
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs shrink-0 font-bold ${
-                isAssistant ? 'bg-[#1E3932] text-[#C9E265]' : 'bg-amber-100 text-amber-800 border border-amber-200'
+                isAssistant ? 'bg-theme-primary text-theme-accent' : 'bg-amber-100 text-amber-800 border border-amber-200'
               }`}>
                 {isAssistant ? <Bot className="w-4 h-4" /> : <User className="w-4 h-4" />}
               </div>
@@ -151,7 +155,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
                 <div className={`rounded-2xl px-4 py-3 text-xs md:text-sm shadow-xs ${
                   isAssistant 
                     ? 'bg-white text-stone-800 border border-stone-100' 
-                    : 'bg-[#1E3932] text-white'
+                    : 'bg-theme-primary text-theme-accent'
                 }`}>
                   <p className="whitespace-pre-line leading-relaxed">{msg.text}</p>
                 </div>
@@ -167,7 +171,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
                           className="bg-white rounded-2xl border border-stone-200/60 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4"
                         >
                           <div className="space-y-2">
-                            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-black border border-emerald-100 mb-1">
+                            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-theme-accent-light text-theme-primary text-[10px] font-black border border-theme-accent-border mb-1">
                               {index + 1}
                             </span>
                             <h4 className="font-display font-extrabold text-stone-900 text-xs md:text-sm leading-tight">
@@ -193,7 +197,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
                               <ul className="space-y-0.5">
                                 {variant.ingredients.map((ing, i) => (
                                   <li key={i} className="text-stone-600 text-[10px] flex items-start gap-1">
-                                    <span className="text-[#C9E265] text-xs">•</span>
+                                    <span className="text-theme-primary text-xs">•</span>
                                     <span>{ing}</span>
                                   </li>
                                 ))}
@@ -221,7 +225,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
                           <div className="flex flex-col gap-2 w-full">
                             <button
                               onClick={() => setSelectedVariantDetails(variant)}
-                              className="w-full py-2 px-3 rounded-xl text-[10px] font-bold bg-[#C9E265]/15 hover:bg-[#C9E265]/30 text-[#1E3932] border border-[#C9E265]/35 hover:border-[#C9E265]/50 cursor-pointer shadow-xs transition flex items-center justify-center gap-1.5 font-sans"
+                              className="w-full py-2 px-3 rounded-xl text-[10px] font-bold bg-theme-accent-light hover:bg-theme-accent text-theme-primary border border-theme-accent-border/35 hover:border-theme-accent-border/50 cursor-pointer shadow-xs transition flex items-center justify-center gap-1.5 font-sans"
                             >
                               <span>👩‍🍳</span> Detaljan recept & saveti ✨
                             </button>
@@ -230,8 +234,8 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
                               disabled={isAdded}
                               className={`w-full py-2 px-3 rounded-xl text-[10px] font-bold transition flex items-center justify-center gap-1.5 ${
                                 isAdded 
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default' 
-                                  : 'bg-[#1E3932] hover:bg-[#2D5047] text-[#C9E265] cursor-pointer shadow-xs'
+                                  ? 'bg-theme-accent-light text-theme-primary border border-theme-accent-border cursor-default' 
+                                  : 'bg-theme-primary hover:bg-theme-primary-hover text-theme-accent cursor-pointer shadow-xs'
                               }`}
                             >
                               {isAdded ? (
@@ -277,7 +281,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
         {/* Loading / Typing indicator */}
         {isLoading && (
           <div className="flex gap-3" id="typing-loader">
-            <div className="w-8 h-8 rounded-full bg-[#1E3932] text-[#C9E265] flex items-center justify-center text-xs font-bold shrink-0">
+            <div className="w-8 h-8 rounded-full bg-theme-primary text-theme-accent flex items-center justify-center text-xs font-bold shrink-0">
               <Bot className="w-4 h-4 animate-bounce" />
             </div>
             <div className="bg-white border border-stone-100 rounded-2xl px-4 py-3 shadow-xs space-y-1 max-w-[150px]">
@@ -320,7 +324,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
               <button
                 key={idx}
                 onClick={() => handleSendMessage(preset.text)}
-                className="text-[11px] bg-white border border-stone-200 hover:border-amber-400 text-stone-700 hover:text-stone-900 px-3 py-1.5 rounded-full transition font-semibold shadow-xs"
+                className="text-[11px] bg-white border border-stone-200 hover:border-theme-primary hover:text-theme-primary px-3 py-1.5 rounded-full transition font-semibold shadow-xs"
               >
                 {preset.label}
               </button>
@@ -350,9 +354,9 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
               }
             }}
             disabled={isLoading}
-            placeholder="Opiši šta ti se jede, unesi sastojke ili kopiraj i nalepi recept koji želiš da prilagodimo zdravijoj verziji..."
+            placeholder="Postavi bilo koje pitanje o ishrani i nutricionizmu ili opiši šta ti se jede da osmislim 3 zdrave varijante obroka..."
             rows={1}
-            className="w-full bg-stone-100 border border-stone-200 rounded-2xl px-4 py-3 text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3932]/20 focus:border-[#1E3932] transition disabled:opacity-50 resize-none min-h-[46px] max-h-[180px] overflow-y-auto leading-relaxed"
+            className="w-full bg-stone-100 border border-stone-200 rounded-2xl px-4 py-3 text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-theme-primary/20 focus:border-theme-primary transition disabled:opacity-50 resize-none min-h-[46px] max-h-[180px] overflow-y-auto leading-relaxed"
             style={{ height: 'auto' }}
           />
           <span className="text-[10px] text-stone-400 mt-1.5 px-1 font-semibold hidden sm:inline">
@@ -362,7 +366,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
         <button
           type="submit"
           disabled={!userInput.trim() || isLoading}
-          className="bg-[#1E3932] hover:bg-[#2D5047] text-[#C9E265] disabled:bg-stone-100 disabled:text-stone-400 w-11 h-11 rounded-2xl flex items-center justify-center transition shrink-0 cursor-pointer shadow-sm mb-0 sm:mb-[22px]"
+          className="bg-theme-primary hover:bg-theme-primary-hover text-theme-accent disabled:bg-stone-100 disabled:text-stone-400 w-11 h-11 rounded-2xl flex items-center justify-center transition shrink-0 cursor-pointer shadow-sm mb-0 sm:mb-[22px]"
         >
           <Send className="w-4 h-4" />
         </button>
@@ -385,7 +389,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 pb-4 pr-6">
               <div className="space-y-1.5 flex-1">
-                <span className="text-[10px] bg-[#1E3932] text-[#C9E265] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
+                <span className="text-[10px] bg-theme-primary text-theme-accent font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
                   {recipeLang === 'en' ? 'Nutri Suggestion' : 'Nutri Preporuka'}
                 </span>
                 <h3 className="font-display font-black text-stone-900 text-lg md:text-xl leading-tight">
@@ -459,7 +463,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
                 <ul className="space-y-2">
                   {((recipeLang === 'en' && selectedVariantDetails.ingredientsEn && selectedVariantDetails.ingredientsEn.length > 0) ? selectedVariantDetails.ingredientsEn : selectedVariantDetails.ingredients).map((ing, i) => (
                     <li key={i} className="text-stone-600 text-xs flex items-start gap-2">
-                      <span className="w-4 h-4 rounded-md bg-emerald-50 text-emerald-700 flex items-center justify-center text-[10px] font-bold mt-0.5 border border-emerald-100">✓</span>
+                      <span className="w-4 h-4 rounded-md bg-theme-accent-light text-theme-primary flex items-center justify-center text-[10px] font-bold mt-0.5 border border-theme-accent-border">✓</span>
                       <span className="leading-tight">{ing}</span>
                     </li>
                   ))}
@@ -493,14 +497,14 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
             {/* Smart Improvements (Kulinarska poboljšanja) */}
             {recipeLang === 'sr' ? (
               selectedVariantDetails.improvements && selectedVariantDetails.improvements.length > 0 && (
-                <div className="bg-[#1E3932]/5 p-4 rounded-2xl border border-[#1E3932]/10 space-y-3">
-                  <h4 className="font-display font-extrabold text-[#1E3932] text-xs uppercase tracking-wider flex items-center gap-1.5">
-                    <Lightbulb className="w-4 h-4 text-[#1E3932]" /> Kako dodatno unaprediti recept?
+                <div className="bg-theme-primary/5 p-4 rounded-2xl border border-theme-primary/10 space-y-3">
+                  <h4 className="font-display font-extrabold text-theme-primary text-xs uppercase tracking-wider flex items-center gap-1.5">
+                    <Lightbulb className="w-4 h-4 text-theme-primary" /> Kako dodatno unaprediti recept?
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {selectedVariantDetails.improvements.map((imp, i) => (
                       <div key={i} className="bg-white/80 backdrop-blur-xs p-3 rounded-xl border border-stone-100 flex items-start gap-2 shadow-2xs">
-                        <span className="text-[#C9E265] font-bold text-xs mt-0.5">✦</span>
+                        <span className="text-theme-accent font-bold text-xs mt-0.5">✦</span>
                         <p className="text-[11px] text-stone-600 leading-relaxed">{imp}</p>
                       </div>
                     ))}
@@ -509,14 +513,14 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
               )
             ) : (
               (selectedVariantDetails.improvementsEn && selectedVariantDetails.improvementsEn.length > 0) ? (
-                <div className="bg-[#1E3932]/5 p-4 rounded-2xl border border-[#1E3932]/10 space-y-3">
-                  <h4 className="font-display font-extrabold text-[#1E3932] text-xs uppercase tracking-wider flex items-center gap-1.5">
-                    <Lightbulb className="w-4 h-4 text-[#1E3932]" /> How to further improve the recipe?
+                <div className="bg-theme-primary/5 p-4 rounded-2xl border border-theme-primary/10 space-y-3">
+                  <h4 className="font-display font-extrabold text-theme-primary text-xs uppercase tracking-wider flex items-center gap-1.5">
+                    <Lightbulb className="w-4 h-4 text-theme-primary" /> How to further improve the recipe?
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {selectedVariantDetails.improvementsEn.map((imp, i) => (
                       <div key={i} className="bg-white/80 backdrop-blur-xs p-3 rounded-xl border border-stone-100 flex items-start gap-2 shadow-2xs">
-                        <span className="text-[#C9E265] font-bold text-xs mt-0.5">✦</span>
+                        <span className="text-theme-accent font-bold text-xs mt-0.5">✦</span>
                         <p className="text-[11px] text-stone-600 leading-relaxed">{imp}</p>
                       </div>
                     ))}
@@ -524,14 +528,14 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
                 </div>
               ) : (
                 selectedVariantDetails.improvements && selectedVariantDetails.improvements.length > 0 && (
-                  <div className="bg-[#1E3932]/5 p-4 rounded-2xl border border-[#1E3932]/10 space-y-3">
-                    <h4 className="font-display font-extrabold text-[#1E3932] text-xs uppercase tracking-wider flex items-center gap-1.5">
-                      <Lightbulb className="w-4 h-4 text-[#1E3932]" /> How to further improve the recipe? (SRB fallback)
+                  <div className="bg-theme-primary/5 p-4 rounded-2xl border border-theme-primary/10 space-y-3">
+                    <h4 className="font-display font-extrabold text-theme-primary text-xs uppercase tracking-wider flex items-center gap-1.5">
+                      <Lightbulb className="w-4 h-4 text-theme-primary" /> How to further improve the recipe? (SRB fallback)
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {selectedVariantDetails.improvements.map((imp, i) => (
                         <div key={i} className="bg-white/80 backdrop-blur-xs p-3 rounded-xl border border-stone-100 flex items-start gap-2 shadow-2xs">
-                          <span className="text-[#C9E265] font-bold text-xs mt-0.5">✦</span>
+                          <span className="text-theme-accent font-bold text-xs mt-0.5">✦</span>
                           <p className="text-[11px] text-stone-600 leading-relaxed">{imp}</p>
                         </div>
                       ))}
@@ -588,7 +592,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
                   onAddToShoppingList(finalIngredients, finalName, 'kuvana-jela');
                   setSelectedVariantDetails(null);
                 }}
-                className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-[#1E3932] hover:bg-[#2D5047] text-[#C9E265] transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-theme-primary hover:bg-theme-primary-hover text-theme-accent transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" /> {recipeLang === 'en' ? 'Add to shopping list' : 'Dodaj u šoping listu'}
               </button>

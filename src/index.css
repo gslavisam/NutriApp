@@ -3,43 +3,43 @@
 
 :root {
   /* Default: Prirodna Svežina */
-  --primary: #1E3932;
-  --primary-hover: #2D5047;
-  --accent: #C9E265;
-  --accent-light: #D9E9D5;
-  --accent-border: #c3d5bf;
-  --bg: #faf9f4;
-  --text: #1A1C19;
+  --color-theme-primary: #1E3932;
+  --color-theme-primary-hover: #2D5047;
+  --color-theme-accent: #C9E265;
+  --color-theme-accent-light: #D9E9D5;
+  --color-theme-accent-border: #c3d5bf;
+  --color-theme-bg: #faf9f4;
+  --color-theme-text: #1A1C19;
 }
 
 .theme-svezina {
-  --primary: #1E3932;
-  --primary-hover: #2D5047;
-  --accent: #C9E265;
-  --accent-light: #D9E9D5;
-  --accent-border: #c3d5bf;
-  --bg: #faf9f4;
-  --text: #1A1C19;
+  --color-theme-primary: #1E3932;
+  --color-theme-primary-hover: #2D5047;
+  --color-theme-accent: #C9E265;
+  --color-theme-accent-light: #D9E9D5;
+  --color-theme-accent-border: #c3d5bf;
+  --color-theme-bg: #faf9f4;
+  --color-theme-text: #1A1C19;
 }
 
 .theme-mediteran {
-  --primary: #9A3412;
-  --primary-hover: #7C2D12;
-  --accent: #FBBF24;
-  --accent-light: #FEF3C7;
-  --accent-border: #FDE68A;
-  --bg: #fdfaf6;
-  --text: #451A03;
+  --color-theme-primary: #9A3412;
+  --color-theme-primary-hover: #7C2D12;
+  --color-theme-accent: #FBBF24;
+  --color-theme-accent-light: #FEF3C7;
+  --color-theme-accent-border: #FDE68A;
+  --color-theme-bg: #fdfaf6;
+  --color-theme-text: #451A03;
 }
 
 .theme-nordic {
-  --primary: #0F172A;
-  --primary-hover: #1E293B;
-  --accent: #10B981;
-  --accent-light: #E2E8F0;
-  --accent-border: #CBD5E1;
-  --bg: #f1f5f9;
-  --text: #0F172A;
+  --color-theme-primary: #0F172A;
+  --color-theme-primary-hover: #1E293B;
+  --color-theme-accent: #10B981;
+  --color-theme-accent-light: #E2E8F0;
+  --color-theme-accent-border: #CBD5E1;
+  --color-theme-bg: #f1f5f9;
+  --color-theme-text: #0F172A;
 }
 
 @theme {
@@ -48,13 +48,13 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Theme variables mapped to Tailwind CSS */
-  --color-theme-primary: var(--primary);
-  --color-theme-primary-hover: var(--primary-hover);
-  --color-theme-accent: var(--accent);
-  --color-theme-accent-light: var(--accent-light);
-  --color-theme-accent-border: var(--accent-border);
-  --color-theme-bg: var(--bg);
-  --color-theme-text: var(--text);
+  --color-theme-primary: var(--color-theme-primary);
+  --color-theme-primary-hover: var(--color-theme-primary-hover);
+  --color-theme-accent: var(--color-theme-accent);
+  --color-theme-accent-light: var(--color-theme-accent-light);
+  --color-theme-accent-border: var(--color-theme-accent-border);
+  --color-theme-bg: var(--color-theme-bg);
+  --color-theme-text: var(--color-theme-text);
 
   /* Bento Grid Brand Palette */
   --color-bento-green-dark: #1E3932;
@@ -76,8 +76,8 @@
 }
 
 body {
-  background-color: var(--bg);
-  color: var(--text);
+  background-color: var(--color-theme-bg);
+  color: var(--color-theme-text);
   font-family: var(--font-sans);
   transition: background-color 0.5s ease, color 0.5s ease;
 }

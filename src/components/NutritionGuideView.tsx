@@ -76,11 +76,15 @@ interface NutritionGuideProps {
 
 export default function NutritionGuideView({ language = 'sr' }: NutritionGuideProps) {
   const isEn = language === 'en';
-  const [activeSubTab, setActiveSubTab] = useState<'opste' | 'hidratacija' | 'ritam' | 'kombinacije' | 'put' | 'detektiv'>('opste');
+  const [activeSubTab, setActiveSubTab] = useState<'opste' | 'makronutrijenti' | 'hidratacija' | 'ritam' | 'kombinacije' | 'put' | 'detektiv'>('opste');
   const [selectedTravelMeal, setSelectedTravelMeal] = useState<'dorucak' | 'uzina' | 'rucak' | 'vecera' | 'nocna'>('dorucak');
   const [selectedFoodA, setSelectedFoodA] = useState(FOODS_LIST[0]);
   const [selectedFoodB, setSelectedFoodB] = useState(FOODS_LIST[1]);
   const [combResult, setCombResult] = useState<FoodCombination | null>(null);
+
+  // Macro Intake Calculator State
+  const [calcWeight, setCalcWeight] = useState<number>(70);
+  const [calcGoal, setCalcGoal] = useState<'mrsavljenje' | 'odrzavanje' | 'misici'>('mrsavljenje');
 
   const translateGeneralReason = (reason: string) => {
     if (reason.includes('generalno dozvoljena')) return 'This combination is generally allowed and safe in the program if prepared without oil and roux!';
@@ -161,10 +165,10 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
     <div className="space-y-8" id="nutrition-guide-view">
       
       {/* Hero Welcome Box */}
-      <div className="bg-[#1E3932] text-white rounded-[2.5rem] p-6 md:p-10 shadow-xs relative overflow-hidden">
-        <div className="absolute top-0 right-0 translate-x-12 -translate-y-12 w-64 h-64 bg-[#C9E265]/10 rounded-full blur-3xl"></div>
+      <div className="bg-theme-primary text-white rounded-[2.5rem] p-6 md:p-10 shadow-xs relative overflow-hidden">
+        <div className="absolute top-0 right-0 translate-x-12 -translate-y-12 w-64 h-64 bg-theme-accent/10 rounded-full blur-3xl"></div>
         <div className="relative z-10 max-w-3xl space-y-4">
-          <span className="text-xs font-bold text-[#C9E265] bg-[#C9E265]/10 px-3 py-1 rounded-full uppercase tracking-wider">
+          <span className="text-xs font-bold text-theme-accent bg-theme-accent/10 px-3 py-1 rounded-full uppercase tracking-wider">
             {isEn ? 'Official guidelines & rules' : 'Zvanične smernice i pravila'}
           </span>
           <h2 className="font-display font-extrabold text-3xl md:text-4xl leading-tight">
@@ -172,8 +176,8 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
           </h2>
           <p className="text-stone-300 text-sm md:text-base leading-relaxed">
             {isEn 
-              ? 'Welcome to the official guide on healthy nutrition rules and guidelines. Here you will learn all the secrets of proper hydration, detoxification, meal rhythm, and chemical food combining to unlock energy and reach perfect body balance.'
-              : 'Dobrodošli u zvanični vodič kroz pravila i preporuke za zdravu i pravilnu ishranu. Ovde ćete saznati sve tajne o pravilnoj hidrataciji, detoksikaciji, ritmu obroka i pravilnom kombinovanju hrane kako biste oslobodili energiju i postigli idealan balans tela.'}
+              ? 'Welcome to the official guide on healthy nutrition rules and guidelines. Here you will learn all the secrets of proper hydration, detoxification, meal rhythm, macronutrient distribution, and chemical food combining to unlock energy and reach perfect body balance.'
+              : 'Dobrodošli u zvanični vodič kroz pravila i preporuke za zdravu i pravilnu ishranu. Ovde ćete saznati sve tajne o pravilnoj hidrataciji, detoksikaciji, ritmu obroka, dnevnom unosu makronutrijenata i pravilnom kombinovanju hrane kako biste oslobodili energiju i postigli idealan balans tela.'}
           </p>
         </div>
       </div>
@@ -182,6 +186,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
       <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-2">
         {[
           { id: 'opste', label: isEn ? 'General guidelines 📜' : 'Opšte preporuke 📜', icon: BookOpen },
+          { id: 'makronutrijenti', label: isEn ? 'Macro Intake 📊' : 'Preporuka za Makroe 📊', icon: Zap },
           { id: 'hidratacija', label: isEn ? 'Hydration & Detox 💧' : 'Hidratacija & Detoks 💧', icon: Droplets },
           { id: 'ritam', label: isEn ? 'Meal rhythm ⏰' : 'Ritam obroka ⏰', icon: Flame },
           { id: 'kombinacije', label: isEn ? 'Food combining ⚖️' : 'Kombinovanje hrane ⚖️', icon: ShieldCheck },
@@ -199,7 +204,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
               }}
               className={`py-3 px-4 rounded-xl font-bold text-xs flex items-center gap-2 transition ${
                 activeSubTab === tab.id 
-                  ? 'bg-[#1E3932] text-[#C9E265] shadow-xs' 
+                  ? 'bg-theme-primary text-theme-accent shadow-xs' 
                   : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
               }`}
             >
@@ -217,11 +222,11 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in" id="guide-opste-content">
           <div className="bg-white border border-stone-100 p-6 rounded-3xl space-y-4">
             <h3 className="font-display font-bold text-lg text-stone-950 flex items-center gap-2">
-              <span className="text-emerald-600">✔</span> {isEn ? 'What to definitely use and do' : 'Šta obavezno koristiti i raditi'}
+              <span className="text-theme-primary">✔</span> {isEn ? 'What to definitely use and do' : 'Šta obavezno koristiti i raditi'}
             </h3>
             <ul className="space-y-3 text-xs text-stone-600 leading-relaxed">
               <li className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <Check className="w-4 h-4 text-theme-primary shrink-0 mt-0.5" />
                 {isEn ? (
                   <span><strong>Whole grains:</strong> Whole grain wheat bread (slice up to 40g, breakfast only), rolled oats, brown rice, whole grain pasta, polenta, and cornbread according to the recipe.</span>
                 ) : (
@@ -229,7 +234,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 )}
               </li>
               <li className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <Check className="w-4 h-4 text-theme-primary shrink-0 mt-0.5" />
                 {isEn ? (
                   <span><strong>Lean proteins:</strong> Chicken breast, turkey breast, egg whites, and lean white fish (sea bass, sea bream, hake, trout, perch).</span>
                 ) : (
@@ -237,7 +242,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 )}
               </li>
               <li className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <Check className="w-4 h-4 text-theme-primary shrink-0 mt-0.5" />
                 {isEn ? (
                   <span><strong>Low-fat dairy products:</strong> Yogurt 0-1% fat, kefir 0.5% fat, sour milk 2.8% fat, and low-fat cottage cheese (0-1% fat, like Ella cheese).</span>
                 ) : (
@@ -245,7 +250,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 )}
               </li>
               <li className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <Check className="w-4 h-4 text-theme-primary shrink-0 mt-0.5" />
                 {isEn ? (
                   <span><strong>Fresh salad in large quantities:</strong> Minimum 300g per meal with every lunch and dinner. Cabbage, lettuce, celery, cucumber, arugula, radishes are unlimited.</span>
                 ) : (
@@ -253,7 +258,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 )}
               </li>
               <li className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <Check className="w-4 h-4 text-theme-primary shrink-0 mt-0.5" />
                 {isEn ? (
                   <span><strong>Cold-pressed oils:</strong> Olive or flaxseed oil strictly used cold, drizzled over prepared salads and meals (never fry or bake anything in oil!).</span>
                 ) : (
@@ -311,13 +316,13 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
             </ul>
           </div>
 
-          <div className="col-span-1 md:col-span-2 bg-[#1E3932]/5 border border-[#1E3932]/10 rounded-3xl p-6 space-y-4">
-            <h3 className="font-display font-bold text-base text-[#1E3932] flex items-center gap-2">
+          <div className="col-span-1 md:col-span-2 bg-theme-primary/5 border border-theme-primary/10 rounded-3xl p-6 space-y-4">
+            <h3 className="font-display font-bold text-base text-theme-primary flex items-center gap-2">
               <span className="text-xl">🍚</span> {isEn ? 'IMPORTANT NOTES ON PREPARING BASE INGREDIENTS' : 'VAŽNE NAPOMENE ZA PRIPREMU BAZNIH NAMIRNICA'}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-stone-600 leading-relaxed">
               <div className="space-y-2 bg-white/60 p-4 rounded-2xl border border-stone-100">
-                <h4 className="font-bold text-[#1E3932] flex items-center gap-1.5 text-sm">
+                <h4 className="font-bold text-theme-primary flex items-center gap-1.5 text-sm">
                   <span>🍚</span> {isEn ? 'Brown Rice Preparation' : 'Objašnjenje za pripremu integralnog pirinča'}
                 </h4>
                 {isEn ? (
@@ -331,7 +336,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 )}
               </div>
               <div className="space-y-2 bg-white/60 p-4 rounded-2xl border border-stone-100">
-                <h4 className="font-bold text-[#1E3932] flex items-center gap-1.5 text-sm">
+                <h4 className="font-bold text-theme-primary flex items-center gap-1.5 text-sm">
                   <span>💧</span> {isEn ? 'Steaming and Oil Rules' : 'Pravilo dinstanja i korišćenja ulja'}
                 </h4>
                 {isEn ? (
@@ -349,7 +354,339 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
         </div>
       )}
 
-      {/* 2. HIDRATACIJA I DETOKS */}
+      {/* PREPORUKA ZA DNEVNI UNOS MAKRONUTRIJENATA */}
+      {activeSubTab === 'makronutrijenti' && (
+        <div className="space-y-8 animate-fade-in" id="guide-makronutrijenti-content">
+          
+          {/* Header Banner */}
+          <div className="bg-gradient-to-r from-emerald-800 to-teal-900 text-white p-6 md:p-8 rounded-[2rem] shadow-sm relative overflow-hidden">
+            <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-emerald-500/20 rounded-full blur-2xl"></div>
+            <div className="relative z-10 space-y-3 max-w-3xl">
+              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300 bg-emerald-900/60 px-3 py-1 rounded-full border border-emerald-500/30">
+                {isEn ? 'Macronutrient Guidelines' : 'Vodič kroz Dnevni Unos Makronutrijenata'}
+              </span>
+              <h3 className="font-display font-extrabold text-2xl md:text-3xl text-white">
+                {isEn ? 'Optimal Macro Balance for Health & Vitality' : 'Optimalni Balans Makronutrijenata za Zdravlje i Vitalnost'}
+              </h3>
+              <p className="text-emerald-100 text-xs md:text-sm leading-relaxed">
+                {isEn 
+                  ? 'Macronutrients (protein, carbohydrates, and healthy fats) provide energy and structural building blocks. Follow these evidence-based daily recommendations to maintain muscle, optimize digestion, and achieve healthy weight reduction.'
+                  : 'Makronutrijenti (proteini, ugljeni hidrati i zdrave masti) predstavljaju gorivo i gradivne blokiće vašeg organizma. Pratite ove zvanične preporuke za očuvanje mišića, pravilan rad hormona i efikasno zdravo mršavljenje.'}
+              </p>
+            </div>
+          </div>
+
+          {/* 3 Core Macro Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            {/* Protein Card */}
+            <div className="bg-white border border-emerald-200/80 p-6 rounded-3xl space-y-4 shadow-xs relative overflow-hidden">
+              <div className="flex items-center justify-between">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-lg border border-emerald-100">
+                  🥩
+                </div>
+                <span className="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
+                  1.2g - 2.0g / kg
+                </span>
+              </div>
+              <div>
+                <h4 className="font-display font-bold text-stone-900 text-base">
+                  {isEn ? 'Proteins' : 'Proteini'}
+                </h4>
+                <p className="text-stone-500 text-xs mt-1">
+                  {isEn ? '4 kcal per gram • 25-35% of daily calories' : '4 kcal po gramu • 25-35% dnevnog unosa'}
+                </p>
+              </div>
+              <ul className="space-y-2 text-xs text-stone-600 leading-relaxed pt-2 border-t border-stone-100">
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-500 font-bold">•</span>
+                  <span><strong>{isEn ? 'Role:' : 'Uloga:'}</strong> {isEn ? 'Muscle retention, satiety hormone stimulation (GLP-1), tissue repair.' : 'Očuvanje mišićne mase, lučenje hormona sitosti, obnova tkiva.'}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-500 font-bold">•</span>
+                  <span><strong>{isEn ? 'Target:' : 'Cilj:'}</strong> {isEn ? '70-120g daily for average weight reduction.' : '70-120g dnevno u redukcionom režimu.'}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-500 font-bold">•</span>
+                  <span><strong>{isEn ? 'Sources:' : 'Izvori:'}</strong> {isEn ? 'Chicken/turkey breast, fish, egg whites, low-fat cottage cheese, tofu.' : 'Pileće/ćureće belo meso, orada, oslić, belanca, mladi sir, tofu.'}</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Carbs Card */}
+            <div className="bg-white border border-blue-200/80 p-6 rounded-3xl space-y-4 shadow-xs relative overflow-hidden">
+              <div className="flex items-center justify-between">
+                <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-lg border border-blue-100">
+                  🌾
+                </div>
+                <span className="text-[10px] font-extrabold bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full">
+                  2.0g - 4.0g / kg
+                </span>
+              </div>
+              <div>
+                <h4 className="font-display font-bold text-stone-900 text-base">
+                  {isEn ? 'Carbohydrates' : 'Ugljeni Hidrati'}
+                </h4>
+                <p className="text-stone-500 text-xs mt-1">
+                  {isEn ? '4 kcal per gram • 40-50% of daily calories' : '4 kcal po gramu • 40-50% dnevnog unosa'}
+                </p>
+              </div>
+              <ul className="space-y-2 text-xs text-stone-600 leading-relaxed pt-2 border-t border-stone-100">
+                <li className="flex items-start gap-2">
+                  <span className="text-blue-500 font-bold">•</span>
+                  <span><strong>{isEn ? 'Role:' : 'Uloga:'}</strong> {isEn ? 'Primary energy for brain, nervous system, and physical performance.' : 'Glavni izvor energije za mozak, mišiće i centralni nervni sistem.'}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-blue-500 font-bold">•</span>
+                  <span><strong>{isEn ? 'Target:' : 'Cilj:'}</strong> {isEn ? '130-180g daily (focus on complex low-GI carbs).' : '130-180g dnevno (isključivo složeni nisko-GI ugljeni hidrati).'}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-blue-500 font-bold">•</span>
+                  <span><strong>{isEn ? 'Sources:' : 'Izvori:'}</strong> {isEn ? 'Rolled oats, brown rice, whole wheat bread, quinoa, fresh veggies.' : 'Ovsene pahuljice, integralni pirinač, integralni hleb, kinoa, povrće.'}</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Fats Card */}
+            <div className="bg-white border border-rose-200/80 p-6 rounded-3xl space-y-4 shadow-xs relative overflow-hidden">
+              <div className="flex items-center justify-between">
+                <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center font-bold text-lg border border-rose-100">
+                  🥑
+                </div>
+                <span className="text-[10px] font-extrabold bg-rose-100 text-rose-800 px-2.5 py-1 rounded-full">
+                  0.8g - 1.2g / kg
+                </span>
+              </div>
+              <div>
+                <h4 className="font-display font-bold text-stone-900 text-base">
+                  {isEn ? 'Healthy Fats' : 'Zdrave Masti'}
+                </h4>
+                <p className="text-stone-500 text-xs mt-1">
+                  {isEn ? '9 kcal per gram • 20-25% of daily calories' : '9 kcal po gramu • 20-25% dnevnog unosa'}
+                </p>
+              </div>
+              <ul className="space-y-2 text-xs text-stone-600 leading-relaxed pt-2 border-t border-stone-100">
+                <li className="flex items-start gap-2">
+                  <span className="text-rose-500 font-bold">•</span>
+                  <span><strong>{isEn ? 'Role:' : 'Uloga:'}</strong> {isEn ? 'Hormone synthesis, absorption of vitamins A, D, E, K, cellular health.' : 'Sinteza hormona, apsorpcija vitamina A, D, E, K, zdravlje ćelija.'}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-rose-500 font-bold">•</span>
+                  <span><strong>{isEn ? 'Target:' : 'Cilj:'}</strong> {isEn ? '35-50g daily from cold-pressed and natural sources.' : '35-50g dnevno iz hladno ceđenih i prirodnih izvora.'}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-rose-500 font-bold">•</span>
+                  <span><strong>{isEn ? 'Sources:' : 'Izvori:'}</strong> {isEn ? 'Cold-pressed olive oil, roasted almonds, chia/flax seeds, avocado.' : 'Hladno ceđeno maslinovo ulje, pečeni bademi, čia/lanene semenke.'}</span>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+
+          {/* Interactive Calculator Section */}
+          <div className="bg-white border border-stone-200/80 rounded-3xl p-6 md:p-8 space-y-6 shadow-sm">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-100 pb-4">
+              <div>
+                <h4 className="font-display font-extrabold text-stone-900 text-lg flex items-center gap-2">
+                  <span>🧮</span> {isEn ? 'Personalized Macro Calculator' : 'Kalkulator Preporučenog Dnevnog Unosa'}
+                </h4>
+                <p className="text-stone-500 text-xs mt-1">
+                  {isEn ? 'Enter your body weight and choose your goal to calculate target daily macronutrient grams and calorie ratios.' : 'Unesite vašu telesnu težinu i izaberite cilj da biste dobili tačne dnevne grame i procente makronutrijenata.'}
+                </p>
+              </div>
+
+              {/* Goal Selectors */}
+              <div className="flex bg-stone-100 p-1 rounded-2xl shrink-0">
+                <button
+                  onClick={() => setCalcGoal('mrsavljenje')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                    calcGoal === 'mrsavljenje' 
+                      ? 'bg-theme-primary text-theme-accent shadow-xs' 
+                      : 'text-stone-600 hover:text-stone-900'
+                  }`}
+                >
+                  {isEn ? 'Weight Loss' : 'Mršavljenje'}
+                </button>
+                <button
+                  onClick={() => setCalcGoal('odrzavanje')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                    calcGoal === 'odrzavanje' 
+                      ? 'bg-theme-primary text-theme-accent shadow-xs' 
+                      : 'text-stone-600 hover:text-stone-900'
+                  }`}
+                >
+                  {isEn ? 'Maintenance' : 'Održavanje'}
+                </button>
+                <button
+                  onClick={() => setCalcGoal('misici')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                    calcGoal === 'misici' 
+                      ? 'bg-theme-primary text-theme-accent shadow-xs' 
+                      : 'text-stone-600 hover:text-stone-900'
+                  }`}
+                >
+                  {isEn ? 'Muscle Gain' : 'Mišićna masa'}
+                </button>
+              </div>
+            </div>
+
+            {/* Input Slider / Field */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+              <div className="space-y-2 bg-stone-50 p-4 rounded-2xl border border-stone-200/60">
+                <label className="text-xs font-bold text-stone-700 flex justify-between">
+                  <span>{isEn ? 'Body Weight (kg):' : 'Telesna težina (kg):'}</span>
+                  <span className="text-theme-primary font-extrabold text-sm">{calcWeight} kg</span>
+                </label>
+                <input 
+                  type="range"
+                  min="45"
+                  max="140"
+                  value={calcWeight}
+                  onChange={(e) => setCalcWeight(Number(e.target.value))}
+                  className="w-full accent-theme-primary cursor-pointer"
+                />
+                <div className="flex justify-between text-[10px] text-stone-400 font-bold">
+                  <span>45 kg</span>
+                  <span>90 kg</span>
+                  <span>140 kg</span>
+                </div>
+              </div>
+
+              {/* Live Calculation Results */}
+              {(() => {
+                // Calculation multipliers
+                let targetCalPerKg = 22; // Weight loss default kcal/kg
+                let pRatio = 0.35; // 35% protein
+                let cRatio = 0.40; // 40% carbs
+                let fRatio = 0.25; // 25% fats
+
+                if (calcGoal === 'odrzavanje') {
+                  targetCalPerKg = 28;
+                  pRatio = 0.28;
+                  cRatio = 0.47;
+                  fRatio = 0.25;
+                } else if (calcGoal === 'misici') {
+                  targetCalPerKg = 34;
+                  pRatio = 0.32;
+                  cRatio = 0.48;
+                  fRatio = 0.20;
+                }
+
+                const estCal = Math.round(calcWeight * targetCalPerKg);
+                const pCal = estCal * pRatio;
+                const cCal = estCal * cRatio;
+                const fCal = estCal * fRatio;
+
+                const pGrams = Math.round(pCal / 4);
+                const cGrams = Math.round(cCal / 4);
+                const fGrams = Math.round(fCal / 9);
+
+                const pPct = Math.round(pRatio * 100);
+                const cPct = Math.round(cRatio * 100);
+                const fPct = Math.round(fRatio * 100);
+
+                return (
+                  <div className="col-span-1 md:col-span-2 bg-stone-50 border border-stone-200/70 p-5 rounded-2xl space-y-4">
+                    <div className="flex items-center justify-between border-b border-stone-200/60 pb-3">
+                      <div>
+                        <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">
+                          {isEn ? 'Recommended Daily Target' : 'Preporučeni Dnevni Cilj'}
+                        </span>
+                        <div className="text-xl font-extrabold font-display text-theme-primary">
+                          {estCal} <span className="text-sm font-normal text-stone-600">kcal / dnevno</span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">
+                          {isEn ? 'Goal Mode' : 'Izabrani Režim'}
+                        </span>
+                        <div className="text-xs font-bold text-stone-800">
+                          {calcGoal === 'mrsavljenje' ? (isEn ? 'Fat Loss & Reduction' : 'Zdravo Mršavljenje') : calcGoal === 'odrzavanje' ? (isEn ? 'Maintenance & Balance' : 'Balans & Održavanje') : (isEn ? 'Muscle Hypertrophy' : 'Izgradnja Mišića')}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Donut Chart & Progress Bar Layout */}
+                    <div className="flex items-center gap-4">
+                      {/* CSS Donut Ring */}
+                      <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                        <div 
+                          className="w-16 h-16 rounded-full shadow-inner"
+                          style={{
+                            background: `conic-gradient(#10b981 0% ${pPct}%, #3b82f6 ${pPct}% ${pPct + cPct}%, #f43f5e ${pPct + cPct}% 100%)`
+                          }}
+                        />
+                        <div className="absolute w-10 h-10 bg-white rounded-full flex flex-col items-center justify-center text-center shadow-xs">
+                          <span className="text-[10px] font-extrabold text-stone-800 leading-none">{pGrams + cGrams + fGrams}g</span>
+                          <span className="text-[7px] text-stone-400 font-bold uppercase">{isEn ? 'Target' : 'Cilj'}</span>
+                        </div>
+                      </div>
+
+                      {/* Stacked Progress Bar & Legend */}
+                      <div className="flex-1 space-y-2">
+                        <div className="w-full h-3.5 bg-stone-200 rounded-full overflow-hidden flex shadow-inner p-0.5">
+                          <div style={{ width: `${pPct}%` }} className="bg-emerald-500 h-full rounded-l-full" title={`Proteini: ${pGrams}g (${pPct}%)`} />
+                          <div style={{ width: `${cPct}%` }} className="bg-blue-500 h-full" title={`Ugljeni hidrati: ${cGrams}g (${cPct}%)`} />
+                          <div style={{ width: `${fPct}%` }} className="bg-rose-500 h-full rounded-r-full" title={`Masti: ${fGrams}g (${fPct}%)`} />
+                        </div>
+
+                        {/* Breakdown boxes */}
+                        <div className="grid grid-cols-3 gap-2 text-[10px]">
+                          <div className="bg-white border border-stone-200/60 p-2 rounded-xl text-center">
+                            <span className="text-emerald-700 font-bold block">🥩 {isEn ? 'Protein' : 'Proteini'}</span>
+                            <span className="text-xs font-black text-stone-900 block mt-0.5">{pGrams}g</span>
+                            <span className="text-[9px] text-stone-400">({pPct}%)</span>
+                          </div>
+                          <div className="bg-white border border-stone-200/60 p-2 rounded-xl text-center">
+                            <span className="text-blue-700 font-bold block">🌾 {isEn ? 'Carbs' : 'Uglj. H.'}</span>
+                            <span className="text-xs font-black text-stone-900 block mt-0.5">{cGrams}g</span>
+                            <span className="text-[9px] text-stone-400">({cPct}%)</span>
+                          </div>
+                          <div className="bg-white border border-stone-200/60 p-2 rounded-xl text-center">
+                            <span className="text-rose-700 font-bold block">🥑 {isEn ? 'Fats' : 'Masti'}</span>
+                            <span className="text-xs font-black text-stone-900 block mt-0.5">{fGrams}g</span>
+                            <span className="text-[9px] text-stone-400">({fPct}%)</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                );
+              })()}
+            </div>
+
+          </div>
+
+          {/* Practical Tips Box */}
+          <div className="bg-theme-accent-light border border-theme-accent-border/30 rounded-3xl p-6 space-y-3">
+            <h4 className="font-display font-extrabold text-theme-primary text-sm flex items-center gap-2">
+              <span>💡</span> {isEn ? 'Practical Tips for Meeting Macro Targets' : 'Praktični Saveti za Lako Postizanje Dnevnog Unosa'}
+            </h4>
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-stone-700 leading-relaxed">
+              <li className="flex items-start gap-2 bg-white/70 p-3 rounded-2xl border border-theme-accent-border/20">
+                <span className="text-theme-primary font-bold">1.</span>
+                <span>{isEn ? 'Distribute protein evenly across 3 main meals (approx. 25-30g per meal).' : 'Rasporedite proteine ravnomerno na 3 glavna obroka (oko 25-30g po obroku).'}</span>
+              </li>
+              <li className="flex items-start gap-2 bg-white/70 p-3 rounded-2xl border border-theme-accent-border/20">
+                <span className="text-theme-primary font-bold">2.</span>
+                <span>{isEn ? 'Eat carbohydrates during breakfast and lunch when energy needs are highest.' : 'Ugljene hidrate konzumirajte za doručak i ručak kada su energetske potrebe najveće.'}</span>
+              </li>
+              <li className="flex items-start gap-2 bg-white/70 p-3 rounded-2xl border border-theme-accent-border/20">
+                <span className="text-theme-primary font-bold">3.</span>
+                <span>{isEn ? 'Add healthy fats cold at the end of meal prep (e.g. 1 tsp cold-pressed olive oil).' : 'Masti dodajte hladne na samom kraju pripreme (npr. 1 kašičica maslinovog ulja).'}</span>
+              </li>
+              <li className="flex items-start gap-2 bg-white/70 p-3 rounded-2xl border border-theme-accent-border/20">
+                <span className="text-theme-primary font-bold">4.</span>
+                <span>{isEn ? 'Always pair proteins with fresh green salads for maximal satiety and digestion.' : 'Proteine uvek kombinujte sa velikom svežom zelenom salatom za bolju probavu.'}</span>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      )}
+
+      {/* 3. HIDRATACIJA I DETOKS */}
       {activeSubTab === 'hidratacija' && (
         <div className="bg-white border border-stone-100 p-6 md:p-8 rounded-[2rem] space-y-6 animate-fade-in" id="guide-hidratacija-content">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -396,7 +733,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
             </div>
           </div>
 
-          <div className="bg-emerald-50/60 border border-emerald-100 p-6 rounded-2xl space-y-3">
+          <div className="bg-theme-accent-light/60 border border-theme-accent-border/30 p-6 rounded-2xl space-y-3">
             <h4 className="font-bold text-stone-900 text-sm flex items-center gap-2">
               🌱 {isEn ? 'Morning Detox & Supplements' : 'Jutarnji detoks i suplementi'}
             </h4>
@@ -436,7 +773,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div className="flex gap-4 items-start bg-stone-50 p-4 rounded-2xl">
-                <div className="w-10 h-10 bg-[#1E3932] text-[#C9E265] rounded-xl flex items-center justify-center font-bold text-sm shrink-0">1</div>
+                <div className="w-10 h-10 bg-theme-primary text-theme-accent rounded-xl flex items-center justify-center font-bold text-sm shrink-0">1</div>
                 <div>
                   <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Breakfast after waking up' : 'Doručak nakon buđenja'}</h4>
                   <p className="text-[11px] text-stone-500 mt-0.5">
@@ -448,7 +785,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
               </div>
 
               <div className="flex gap-4 items-start bg-stone-50 p-4 rounded-2xl">
-                <div className="w-10 h-10 bg-[#1E3932] text-[#C9E265] rounded-xl flex items-center justify-center font-bold text-sm shrink-0">2</div>
+                <div className="w-10 h-10 bg-theme-primary text-theme-accent rounded-xl flex items-center justify-center font-bold text-sm shrink-0">2</div>
                 <div>
                   <h4 className="font-bold text-xs text-stone-900">{isEn ? 'The Magic of 3.45 to 4 Hours Spacing' : 'Magija od 3.45 do 4 sata razmaka'}</h4>
                   <p className="text-[11px] text-stone-500 mt-0.5">
@@ -460,7 +797,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
               </div>
 
               <div className="flex gap-4 items-start bg-stone-50 p-4 rounded-2xl">
-                <div className="w-10 h-10 bg-[#1E3932] text-[#C9E265] rounded-xl flex items-center justify-center font-bold text-sm shrink-0">3</div>
+                <div className="w-10 h-10 bg-theme-primary text-theme-accent rounded-xl flex items-center justify-center font-bold text-sm shrink-0">3</div>
                 <div>
                   <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Lunch by 6:00 PM' : 'Ručak do 18:00h'}</h4>
                   <p className="text-[11px] text-stone-500 mt-0.5">
@@ -474,7 +811,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
 
             <div className="space-y-4">
               <div className="flex gap-4 items-start bg-stone-50 p-4 rounded-2xl">
-                <div className="w-10 h-10 bg-[#1E3932] text-[#C9E265] rounded-xl flex items-center justify-center font-bold text-sm shrink-0">4</div>
+                <div className="w-10 h-10 bg-theme-primary text-theme-accent rounded-xl flex items-center justify-center font-bold text-sm shrink-0">4</div>
                 <div>
                   <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Dinner by 9:00 PM' : 'Večera do 21:00h'}</h4>
                   <p className="text-[11px] text-stone-500 mt-0.5">
@@ -486,7 +823,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
               </div>
 
               <div className="flex gap-4 items-start bg-stone-50 p-4 rounded-2xl">
-                <div className="w-10 h-10 bg-[#1E3932] text-[#C9E265] rounded-xl flex items-center justify-center font-bold text-sm shrink-0">5</div>
+                <div className="w-10 h-10 bg-theme-primary text-theme-accent rounded-xl flex items-center justify-center font-bold text-sm shrink-0">5</div>
                 <div>
                   <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Nothing 2 Hours Before Sleep' : 'Ništa 2 sata pre spavanja'}</h4>
                   <p className="text-[11px] text-stone-500 mt-0.5">
@@ -498,7 +835,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
               </div>
 
               <div className="flex gap-4 items-start bg-stone-50 p-4 rounded-2xl">
-                <div className="w-10 h-10 bg-[#1E3932] text-[#C9E265] rounded-xl flex items-center justify-center font-bold text-sm shrink-0">6</div>
+                <div className="w-10 h-10 bg-theme-primary text-theme-accent rounded-xl flex items-center justify-center font-bold text-sm shrink-0">6</div>
                 <div>
                   <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Weight Measurement' : 'Merenje težine'}</h4>
                   <p className="text-[11px] text-stone-500 mt-0.5">
@@ -566,13 +903,13 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
               </ul>
             </div>
 
-            <div className="border border-emerald-100 bg-emerald-50/20 p-6 rounded-3xl space-y-4">
-              <h4 className="font-bold text-emerald-900 text-xs uppercase tracking-wider flex items-center gap-2">
-                <Check className="w-4 h-4 text-emerald-600" /> {isEn ? 'Recommended and beneficial combinations:' : 'Preporučene i blagotvorne kombinacije:'}
+            <div className="border border-theme-accent-border/30 bg-theme-accent-light/20 p-6 rounded-3xl space-y-4">
+              <h4 className="font-bold text-theme-primary text-xs uppercase tracking-wider flex items-center gap-2">
+                <Check className="w-4 h-4 text-theme-primary" /> {isEn ? 'Recommended and beneficial combinations:' : 'Preporučene i blagotvorne kombinacije:'}
               </h4>
               <ul className="space-y-3.5 text-xs text-stone-700 leading-relaxed">
                 <li className="flex gap-2 items-start">
-                  <span className="text-emerald-600 shrink-0 font-bold">✔</span>
+                  <span className="text-theme-primary shrink-0 font-bold">✔</span>
                   {isEn ? (
                     <span><strong>Lean meat / fish + Green vegetables:</strong> The best and lightest combination for fast weight reduction results.</span>
                   ) : (
@@ -580,7 +917,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                   )}
                 </li>
                 <li className="flex gap-2 items-start">
-                  <span className="text-emerald-600 shrink-0 font-bold">✔</span>
+                  <span className="text-theme-primary shrink-0 font-bold">✔</span>
                   {isEn ? (
                     <span><strong>Oats + Water + Fruit:</strong> A powerful, nutritious, and extremely light breakfast for stable energy without bloating.</span>
                   ) : (
@@ -588,7 +925,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                   )}
                 </li>
                 <li className="flex gap-2 items-start">
-                  <span className="text-emerald-600 shrink-0 font-bold">✔</span>
+                  <span className="text-theme-primary shrink-0 font-bold">✔</span>
                   {isEn ? (
                     <span><strong>Eggs + Steamed vegetables:</strong> Steam vegetables first in a splash of water, then add eggs over gentle heat.</span>
                   ) : (
@@ -596,7 +933,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                   )}
                 </li>
                 <li className="flex gap-2 items-start">
-                  <span className="text-emerald-600 shrink-0 font-bold">✔</span>
+                  <span className="text-theme-primary shrink-0 font-bold">✔</span>
                   {isEn ? (
                     <span><strong>Cooked polenta + Sour milk:</strong> A homemade light breakfast that protects and restores the stomach lining.</span>
                   ) : (
@@ -635,12 +972,12 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
             {/* Left side: Zlatna Pravila */}
             <div className="lg:col-span-7 space-y-4">
               <h3 className="font-display font-extrabold text-stone-900 text-base flex items-center gap-2">
-                <span className="text-emerald-700">🧭</span> {isEn ? '7 Golden Rules on the Road' : '7 zlatnih pravila na putu'}
+                <span className="text-theme-primary">🧭</span> {isEn ? '7 Golden Rules on the Road' : '7 zlatnih pravila na putu'}
               </h3>
               
               <div className="grid grid-cols-1 gap-3">
                 <div className="bg-white border border-stone-100 p-4 rounded-2xl flex gap-3.5 items-start shadow-xs hover:border-stone-200/80 transition-all duration-200">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 font-extrabold text-xs flex items-center justify-center shrink-0">1</div>
+                  <div className="w-8 h-8 rounded-xl bg-theme-accent-light text-theme-primary font-extrabold text-xs flex items-center justify-center shrink-0">1</div>
                   <div className="space-y-1">
                     <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Morning detox is mandatory' : 'Jutarnji detoks je obavezan'}</h4>
                     <p className="text-[11px] text-stone-500 leading-relaxed">
@@ -652,7 +989,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 </div>
 
                 <div className="bg-white border border-stone-100 p-4 rounded-2xl flex gap-3.5 items-start shadow-xs hover:border-stone-200/80 transition-all duration-200">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 font-extrabold text-xs flex items-center justify-center shrink-0">2</div>
+                  <div className="w-8 h-8 rounded-xl bg-theme-accent-light text-theme-primary font-extrabold text-xs flex items-center justify-center shrink-0">2</div>
                   <div className="space-y-1">
                     <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Breakfast is always the first meal' : 'Doručak je uvek prvi obrok'}</h4>
                     <p className="text-[11px] text-stone-500 leading-relaxed">
@@ -664,7 +1001,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 </div>
 
                 <div className="bg-white border border-stone-100 p-4 rounded-2xl flex gap-3.5 items-start shadow-xs hover:border-stone-200/80 transition-all duration-200">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 font-extrabold text-xs flex items-center justify-center shrink-0">3</div>
+                  <div className="w-8 h-8 rounded-xl bg-theme-accent-light text-theme-primary font-extrabold text-xs flex items-center justify-center shrink-0">3</div>
                   <div className="space-y-1">
                     <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Rhythm of 3.5h to 4h spacing' : 'Ritam na 3.5h do 4h razmaka'}</h4>
                     <p className="text-[11px] text-stone-500 leading-relaxed">
@@ -676,7 +1013,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 </div>
 
                 <div className="bg-white border border-stone-100 p-4 rounded-2xl flex gap-3.5 items-start shadow-xs hover:border-stone-200/80 transition-all duration-200">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 font-extrabold text-xs flex items-center justify-center shrink-0">4</div>
+                  <div className="w-8 h-8 rounded-xl bg-theme-accent-light text-theme-primary font-extrabold text-xs flex items-center justify-center shrink-0">4</div>
                   <div className="space-y-1">
                     <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Never shorten the time between meals' : 'Nikada ne skraćujte vreme između obroka'}</h4>
                     <p className="text-[11px] text-stone-500 leading-relaxed">
@@ -688,7 +1025,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 </div>
 
                 <div className="bg-white border border-stone-100 p-4 rounded-2xl flex gap-3.5 items-start shadow-xs hover:border-stone-200/80 transition-all duration-200">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 font-extrabold text-xs flex items-center justify-center shrink-0">5</div>
+                  <div className="w-8 h-8 rounded-xl bg-theme-accent-light text-theme-primary font-extrabold text-xs flex items-center justify-center shrink-0">5</div>
                   <div className="space-y-1">
                     <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Restaurant Rules: No Oil and Frying' : 'Restoranska pravila: Bez ulja i prženja'}</h4>
                     <p className="text-[11px] text-stone-500 leading-relaxed">
@@ -700,7 +1037,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 </div>
 
                 <div className="bg-white border border-stone-100 p-4 rounded-2xl flex gap-3.5 items-start shadow-xs hover:border-stone-200/80 transition-all duration-200">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 font-extrabold text-xs flex items-center justify-center shrink-0">6</div>
+                  <div className="w-8 h-8 rounded-xl bg-theme-accent-light text-theme-primary font-extrabold text-xs flex items-center justify-center shrink-0">6</div>
                   <div className="space-y-1">
                     <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Skipping Snacks and Dinner' : 'Preskakanje užine i večere'}</h4>
                     <p className="text-[11px] text-stone-500 leading-relaxed">
@@ -712,7 +1049,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 </div>
 
                 <div className="bg-white border border-stone-100 p-4 rounded-2xl flex gap-3.5 items-start shadow-xs hover:border-stone-200/80 transition-all duration-200">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 font-extrabold text-xs flex items-center justify-center shrink-0">7</div>
+                  <div className="w-8 h-8 rounded-xl bg-theme-accent-light text-theme-primary font-extrabold text-xs flex items-center justify-center shrink-0">7</div>
                   <div className="space-y-1">
                     <h4 className="font-bold text-xs text-stone-900">{isEn ? 'Daily Fluid Intake of 3l' : 'Dnevni unos tečnosti od 3l'}</h4>
                     <p className="text-[11px] text-stone-500 leading-relaxed">
@@ -728,7 +1065,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
             {/* Right side: Izbor i kombinacija namirnica po obrocima */}
             <div className="lg:col-span-5 space-y-4">
               <h3 className="font-display font-extrabold text-stone-900 text-base flex items-center gap-2">
-                <span className="text-[#C9E265] bg-[#1E3932] p-1.5 rounded-lg text-sm">🍽️</span> {isEn ? 'Meal Food Selection' : 'Izbor namirnica po obrocima'}
+                <span className="text-theme-accent bg-theme-primary p-1.5 rounded-lg text-sm">🍽️</span> {isEn ? 'Meal Food Selection' : 'Izbor namirnica po obrocima'}
               </h3>
 
               {/* Meal Selector Tabs inside Travel */}
@@ -746,7 +1083,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                     onClick={() => setSelectedTravelMeal(meal.id as any)}
                     className={`py-2 px-1 rounded-xl text-center flex flex-col items-center justify-center gap-0.5 transition ${
                       selectedTravelMeal === meal.id 
-                        ? 'bg-white text-[#1E3932] font-extrabold shadow-xs border border-stone-200/50' 
+                        ? 'bg-white text-theme-primary font-extrabold shadow-xs border border-stone-200/50' 
                         : 'text-stone-500 hover:text-stone-900 font-bold text-[10px]'
                     }`}
                   >
@@ -760,7 +1097,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
               <div className="bg-white border border-stone-100 rounded-3xl p-5 space-y-4 shadow-sm min-h-[300px] flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-center border-b border-stone-100 pb-3 mb-3">
-                    <span className="text-[10px] font-extrabold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full uppercase tracking-wider">
+                    <span className="text-[10px] font-extrabold text-theme-primary bg-theme-accent-light px-2.5 py-1 rounded-full uppercase tracking-wider">
                       {selectedTravelMeal === 'dorucak' && (isEn ? 'Breakfast (First hour after waking up)' : 'Doručak (U prvom satu nakon buđenja)')}
                       {selectedTravelMeal === 'uzina' && (isEn ? 'Snack (3.5 - 4h after breakfast)' : 'Užina (Na 3.5 - 4h od doručka)')}
                       {selectedTravelMeal === 'rucak' && (isEn ? 'Lunch (3.5 - 4h after snack, by 6:00 PM)' : 'Ručak (Na 3.5 - 4h od užine, do 18h)')}
@@ -793,7 +1130,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                         'Džem sa fruktozom + integralni hleb + čaj 🍯'
                       ]).map((item, i) => (
                         <li key={i} className="flex gap-2.5 items-start">
-                          <span className="text-emerald-500 shrink-0 font-bold">•</span>
+                          <span className="text-theme-primary shrink-0 font-bold">•</span>
                           <span>{item}</span>
                         </li>
                       ))}
@@ -805,7 +1142,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                       <p className="font-semibold text-stone-900">{isEn ? 'Fruit choice or light soup:' : 'Voćni izbor ili lagana supa:'}</p>
                       <ul className="space-y-2">
                         <li className="flex gap-2.5 items-start">
-                          <span className="text-emerald-500 shrink-0 font-bold">🍎</span>
+                          <span className="text-theme-primary shrink-0 font-bold">🍎</span>
                           {isEn ? (
                             <span><strong>Fresh fruit of choice:</strong> Apple, pear, orange, mandarin, kiwi, raspberries, blackberries, blueberries, strawberries.</span>
                           ) : (
@@ -813,11 +1150,11 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                           )}
                         </li>
                         <li className="flex gap-2.5 items-start">
-                          <span className="text-emerald-500 shrink-0 font-bold">🥤</span>
+                          <span className="text-theme-primary shrink-0 font-bold">🥤</span>
                           <span>{isEn ? 'You can also make a fruit yogurt, shake, or smoothie according to your usual menu recipe.' : 'Možete napraviti i voćni jogurt, šejk ili smuti prema vašem uobičajenom receptu iz jelovnika.'}</span>
                         </li>
                         <li className="flex gap-2.5 items-start">
-                          <span className="text-emerald-500 shrink-0 font-bold">🥣</span>
+                          <span className="text-theme-primary shrink-0 font-bold">🥣</span>
                           <span>{isEn ? 'For the first snack, you can also have a warm clear soup or a light vegetable potage if it suits you better.' : 'Za prvu užinu možete uzeti i toplu bistru supu ili lagani potaž od povrća ukoliko vam više odgovara.'}</span>
                         </li>
                       </ul>
@@ -829,7 +1166,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                       <p className="font-semibold text-stone-900">{isEn ? 'Select one of the following options at the restaurant:' : 'Odaberite jednu od sledećih opcija u restoranu:'}</p>
                       <ul className="space-y-2">
                         <li className="flex gap-2.5 items-start">
-                          <span className="text-emerald-500 shrink-0 font-bold">🥩</span>
+                          <span className="text-theme-primary shrink-0 font-bold">🥩</span>
                           {isEn ? (
                             <span><strong>Lean meat of choice:</strong> Chicken/turkey breast, beef, or veal + steamed or grilled vegetables (zucchini, pepper, eggplant, broccoli, cauliflower, Swiss chard, spinach) + fresh salad.</span>
                           ) : (
@@ -837,7 +1174,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                           )}
                         </li>
                         <li className="flex gap-2.5 items-start">
-                          <span className="text-emerald-500 shrink-0 font-bold">🐟</span>
+                          <span className="text-theme-primary shrink-0 font-bold">🐟</span>
                           {isEn ? (
                             <span><strong>Lean fish of choice:</strong> Trout, hake, sea bass, sea bream, or redfish + grilled vegetables + salad.</span>
                           ) : (
@@ -845,11 +1182,11 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                           )}
                         </li>
                         <li className="flex gap-2.5 items-start">
-                          <span className="text-emerald-500 shrink-0 font-bold">🥗</span>
+                          <span className="text-theme-primary shrink-0 font-bold">🥗</span>
                           <span>{isEn ? 'Caesar salad, beef steak salad, or tuna salad (prepared without mayonnaise dressings and oil).' : 'Cezar salata, biftek salata ili tuna salata (pripremljene bez dresinga od majoneza i ulja).'}</span>
                         </li>
                         <li className="flex gap-2.5 items-start">
-                          <span className="text-emerald-500 shrink-0 font-bold">🥦</span>
+                          <span className="text-theme-primary shrink-0 font-bold">🥦</span>
                           <span>{isEn ? 'Grilled mixed vegetables (500g) + abundant fresh salad.' : 'Grilovano mešano povrće (500g) + obilna sveža salata.'}</span>
                         </li>
                       </ul>
@@ -880,7 +1217,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                         'Topli potaž od povrća + 10 badema + salata 🥣🥜'
                       ]).map((item, i) => (
                         <li key={i} className="flex gap-2.5 items-start">
-                          <span className="text-emerald-500 shrink-0 font-bold">•</span>
+                          <span className="text-theme-primary shrink-0 font-bold">•</span>
                           <span>{item}</span>
                         </li>
                       ))}
@@ -911,7 +1248,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                           'Goveđa pršuta / pileća prsa + salata 🍖'
                         ]).map((item, i) => (
                           <li key={i} className="flex gap-2.5 items-start">
-                            <span className="text-emerald-500 shrink-0 font-bold">•</span>
+                            <span className="text-theme-primary shrink-0 font-bold">•</span>
                             <span>{item}</span>
                           </li>
                         ))}
@@ -972,7 +1309,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                     setSelectedFoodA(e.target.value);
                     setCombResult(null);
                   }}
-                  className="w-full bg-stone-50 hover:bg-stone-100/50 border border-stone-200 rounded-xl px-4 py-3 text-xs font-medium focus:outline-none focus:border-[#1E3932]"
+                  className="w-full bg-stone-50 hover:bg-stone-100/50 border border-stone-200 rounded-xl px-4 py-3 text-xs font-medium focus:outline-none focus:border-theme-primary"
                 >
                   {FOODS_LIST.map((food, i) => (
                     <option key={i} value={food}>{isEn ? FOODS_LIST_EN[i] : food}</option>
@@ -995,7 +1332,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                     setSelectedFoodB(e.target.value);
                     setCombResult(null);
                   }}
-                  className="w-full bg-stone-50 hover:bg-stone-100/50 border border-stone-200 rounded-xl px-4 py-3 text-xs font-medium focus:outline-none focus:border-[#1E3932]"
+                  className="w-full bg-stone-50 hover:bg-stone-100/50 border border-stone-200 rounded-xl px-4 py-3 text-xs font-medium focus:outline-none focus:border-theme-primary"
                 >
                   {FOODS_LIST.map((food, i) => (
                     <option key={i} value={food}>{isEn ? FOODS_LIST_EN[i] : food}</option>
@@ -1007,7 +1344,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                 <button
                   id="check-combination-btn"
                   onClick={checkCombination}
-                  className="bg-[#1E3932] hover:bg-[#2D5047] active:scale-95 text-white font-bold px-6 py-3 rounded-xl text-xs transition shadow-sm"
+                  className="bg-theme-primary hover:bg-theme-primary-hover active:scale-95 text-white font-bold px-6 py-3 rounded-xl text-xs transition shadow-sm"
                 >
                   {isEn ? '⚡ Check Chemical Compatibility of the Meal' : '⚡ Proveri hemijsku usklađenost obroka'}
                 </button>
@@ -1019,7 +1356,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
               {combResult ? (
                 <div className={`w-full p-6 rounded-3xl border text-center space-y-3 animate-fade-in ${
                   combResult.allowed 
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950' 
+                    ? 'bg-theme-accent-light border-theme-accent-border/30 text-theme-primary' 
                     : 'bg-rose-50 border-rose-200 text-rose-950'
                 }`}>
                   <div className="flex justify-center">

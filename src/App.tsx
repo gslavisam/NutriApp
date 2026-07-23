@@ -150,6 +150,15 @@ export default function App() {
     }
     return 'svezina';
   });
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.remove('theme-svezina', 'theme-mediteran', 'theme-nordic');
+      document.documentElement.classList.add(`theme-${currentTheme}`);
+      document.body.classList.remove('theme-svezina', 'theme-mediteran', 'theme-nordic');
+      document.body.classList.add(`theme-${currentTheme}`);
+    }
+  }, [currentTheme]);
   const [activeTab, setActiveTab] = useState<'baza' | 'smernice' | 'planer' | 'detektiv' | 'shopping' | 'chat' | 'integracije'>('baza');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<RecipeCategory | 'sve' | 'bez-glutena-i-laktoze'>('sve');
@@ -1100,8 +1109,8 @@ export default function App() {
               ) : (
                 <div className="space-y-6">
                   {selectedCategory === 'supe-i-čorbe' && (
-                    <div className="bg-[#1E3932]/5 border border-[#1E3932]/10 rounded-3xl p-6 md:p-8 space-y-4 animate-fade-in text-stone-800" id="supe-corbe-smernice">
-                      <div className="flex items-center gap-3 border-b border-[#1E3932]/10 pb-3">
+                    <div className="bg-theme-primary/5 border border-theme-primary/10 rounded-3xl p-6 md:p-8 space-y-4 animate-fade-in text-stone-800" id="supe-corbe-smernice">
+                      <div className="flex items-center gap-3 border-b border-theme-primary/10 pb-3">
                         <span className="text-2xl">🥣</span>
                         <div>
                           <h4 className="font-display font-bold text-stone-950 text-base">
@@ -1251,13 +1260,13 @@ export default function App() {
           <div className="bg-white rounded-[2.5rem] border border-stone-100 max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
             
             {/* Header */}
-            <div className="bg-[#1E3932] text-white p-6 flex justify-between items-start">
+            <div className={`${tc.modalHeader} text-white p-6 flex justify-between items-start transition-colors duration-500`}>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl text-[#C9E265]">
+                <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl text-theme-accent">
                   🛒
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-[#C9E265] bg-white/10 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-theme-accent bg-white/10 px-2 py-0.5 rounded-full uppercase tracking-wider">
                     Pametno Dodavanje
                   </span>
                   <h3 className="font-display font-extrabold text-lg mt-0.5">Dodaj u šoping listu</h3>
@@ -1462,10 +1471,10 @@ export default function App() {
                   performAddToShoppingList(multiplierModal.ingredients, modalMultiplier, labelSuffix);
                   setMultiplierModal(null);
                 }}
-                className="bg-emerald-600 hover:bg-[#1E3932] text-white font-bold px-6 py-3 rounded-2xl text-xs transition shadow-md flex items-center gap-1.5"
+                className={`${tc.modalConfirmBtn} font-bold px-6 py-3 rounded-2xl text-xs transition shadow-md flex items-center gap-1.5 duration-500`}
               >
                 <span>Potvrdi i ubaci u korpu</span>
-                <span className="bg-[#C9E265] text-[#1E3932] font-extrabold text-[10px] px-2 py-0.5 rounded-md">+{multiplierModal.ingredients.length}</span>
+                <span className={`${tc.modalConfirmBadge} font-extrabold text-[10px] px-2 py-0.5 rounded-md transition-colors duration-500`}>+{multiplierModal.ingredients.length}</span>
               </button>
             </div>
 

@@ -27,6 +27,48 @@ interface MealPlanViewProps {
   language?: 'sr' | 'en';
 }
 
+export const getMealMacros = (meal?: MealItem | null, mealKey?: 'dorucak' | 'uzina' | 'rucak' | 'vecera') => {
+  if (!meal || !meal.title) {
+    return { protein: 0, carbs: 0, fat: 0, pPct: 0, cPct: 0, fPct: 0, totalCal: 0 };
+  }
+
+  let p = typeof meal.protein === 'number' ? meal.protein : undefined;
+  let c = typeof meal.carbs === 'number' ? meal.carbs : undefined;
+  let f = typeof meal.fat === 'number' ? meal.fat : undefined;
+
+  if (p === undefined || c === undefined || f === undefined) {
+    const matching = BASE_RECIPES.find(r => r.title.trim().toLowerCase() === meal.title.trim().toLowerCase());
+    if (matching && typeof matching.protein === 'number') {
+      p = matching.protein;
+      c = matching.carbs;
+      f = matching.fat;
+    } else {
+      const cal = meal.calories || 300;
+      let pRatio = 0.35, cRatio = 0.40, fRatio = 0.25;
+      if (mealKey === 'dorucak') { pRatio = 0.30; cRatio = 0.45; fRatio = 0.25; }
+      else if (mealKey === 'uzina') { pRatio = 0.15; cRatio = 0.60; fRatio = 0.25; }
+      else if (mealKey === 'rucak') { pRatio = 0.40; cRatio = 0.35; fRatio = 0.25; }
+      else if (mealKey === 'vecera') { pRatio = 0.45; cRatio = 0.20; fRatio = 0.35; }
+
+      p = Math.round((cal * pRatio) / 4);
+      c = Math.round((cal * cRatio) / 4);
+      f = Math.round((cal * fRatio) / 9);
+    }
+  }
+
+  const cal = meal.calories || (p * 4 + c * 4 + f * 9) || 300;
+  const pCal = p * 4;
+  const cCal = c * 4;
+  const fCal = f * 9;
+  const totalCal = pCal + cCal + fCal || 1;
+
+  const pPct = Math.round((pCal / totalCal) * 100);
+  const cPct = Math.round((cCal / totalCal) * 100);
+  const fPct = Math.max(0, 100 - pPct - cPct);
+
+  return { protein: p, carbs: c, fat: f, pPct, cPct, fPct, totalCal: cal };
+};
+
 export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: MealPlanViewProps) {
   const isEn = language === 'en';
   // Weekly Calendar / Drag and Drop States
@@ -37,6 +79,8 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
   const [mobileAssigningRecipe, setMobileAssigningRecipe] = useState<Recipe | null>(null);
   const [mobileAssignDayIdx, setMobileAssignDayIdx] = useState<number>(0);
   const [mobileAssignMealKey, setMobileAssignMealKey] = useState<'dorucak' | 'uzina' | 'rucak' | 'vecera'>('dorucak');
+  const [showDayMacroModal, setShowDayMacroModal] = useState(false);
+  const [dayMacroGoal, setDayMacroGoal] = useState<'mrsavljenje' | 'odrzavanje' | 'misici'>('mrsavljenje');
 
   const handleUpdateMeal = (
     dayIdx: number,
@@ -92,7 +136,10 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
                     description: recipe.funFact || recipe.instructions[0] || 'Zdrav obrok pripremljen po hemijskom principu.',
                     ingredients: recipe.ingredients,
                     calories: recipe.calories,
-                    prepTime: `${recipe.prepTime} min`
+                    prepTime: `${recipe.prepTime} min`,
+                    protein: recipe.protein,
+                    carbs: recipe.carbs,
+                    fat: recipe.fat
                   }
                 };
 
@@ -102,9 +149,14 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
                   (updatedMeals.rucak?.calories || 0) + 
                   (updatedMeals.vecera?.calories || 0);
 
-                const dailyProtein = Math.round(dailyCalories * 0.08);
-                const dailyCarbs = Math.round(dailyCalories * 0.1);
-                const dailyFat = Math.round(dailyCalories * 0.02);
+                const mDor = getMealMacros(updatedMeals.dorucak, 'dorucak');
+                const mUzi = getMealMacros(updatedMeals.uzina, 'uzina');
+                const mRuc = getMealMacros(updatedMeals.rucak, 'rucak');
+                const mVec = getMealMacros(updatedMeals.vecera, 'vecera');
+
+                const dailyProtein = mDor.protein + mUzi.protein + mRuc.protein + mVec.protein;
+                const dailyCarbs = mDor.carbs + mUzi.carbs + mRuc.carbs + mVec.carbs;
+                const dailyFat = mDor.fat + mUzi.fat + mRuc.fat + mVec.fat;
 
                 return {
                   ...day,
@@ -182,9 +234,14 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
                   (updatedMeals.rucak?.calories || 0) + 
                   (updatedMeals.vecera?.calories || 0);
 
-                const dailyProtein = Math.round(dailyCalories * 0.08);
-                const dailyCarbs = Math.round(dailyCalories * 0.1);
-                const dailyFat = Math.round(dailyCalories * 0.02);
+                const mDor = getMealMacros(updatedMeals.dorucak, 'dorucak');
+                const mUzi = getMealMacros(updatedMeals.uzina, 'uzina');
+                const mRuc = getMealMacros(updatedMeals.rucak, 'rucak');
+                const mVec = getMealMacros(updatedMeals.vecera, 'vecera');
+
+                const dailyProtein = mDor.protein + mUzi.protein + mRuc.protein + mVec.protein;
+                const dailyCarbs = mDor.carbs + mUzi.carbs + mRuc.carbs + mVec.carbs;
+                const dailyFat = mDor.fat + mUzi.fat + mRuc.fat + mVec.fat;
 
                 return {
                   ...day,
@@ -224,10 +281,10 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
   
   const [formDayName, setFormDayName] = useState('');
   const [formMeals, setFormMeals] = useState({
-    dorucak: { title: '', description: '', ingredients: '', calories: '', prepTime: '' },
-    uzina: { title: '', description: '', ingredients: '', calories: '', prepTime: '' },
-    rucak: { title: '', description: '', ingredients: '', calories: '', prepTime: '' },
-    vecera: { title: '', description: '', ingredients: '', calories: '', prepTime: '' }
+    dorucak: { title: '', description: '', ingredients: '', calories: '', prepTime: '', protein: '', carbs: '', fat: '' },
+    uzina: { title: '', description: '', ingredients: '', calories: '', prepTime: '', protein: '', carbs: '', fat: '' },
+    rucak: { title: '', description: '', ingredients: '', calories: '', prepTime: '', protein: '', carbs: '', fat: '' },
+    vecera: { title: '', description: '', ingredients: '', calories: '', prepTime: '', protein: '', carbs: '', fat: '' }
   });
 
   // Recipe browser/picker states inside Custom Day Modal
@@ -550,10 +607,10 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
     setEditingDayIdx(null);
     setFormDayName('');
     setFormMeals({
-      dorucak: { title: '', description: '', ingredients: '', calories: '', prepTime: '' },
-      uzina: { title: '', description: '', ingredients: '', calories: '', prepTime: '' },
-      rucak: { title: '', description: '', ingredients: '', calories: '', prepTime: '' },
-      vecera: { title: '', description: '', ingredients: '', calories: '', prepTime: '' }
+      dorucak: { title: '', description: '', ingredients: '', calories: '', prepTime: '', protein: '', carbs: '', fat: '' },
+      uzina: { title: '', description: '', ingredients: '', calories: '', prepTime: '', protein: '', carbs: '', fat: '' },
+      rucak: { title: '', description: '', ingredients: '', calories: '', prepTime: '', protein: '', carbs: '', fat: '' },
+      vecera: { title: '', description: '', ingredients: '', calories: '', prepTime: '', protein: '', carbs: '', fat: '' }
     });
     setActivePickerMealKey(null);
     setRecipeSearchQuery('');
@@ -574,28 +631,40 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
         description: dayToEdit.meals.dorucak?.description || '',
         ingredients: dayToEdit.meals.dorucak?.ingredients.join(', ') || '',
         calories: dayToEdit.meals.dorucak?.calories.toString() || '',
-        prepTime: dayToEdit.meals.dorucak?.prepTime || ''
+        prepTime: dayToEdit.meals.dorucak?.prepTime || '',
+        protein: dayToEdit.meals.dorucak?.protein?.toString() || '',
+        carbs: dayToEdit.meals.dorucak?.carbs?.toString() || '',
+        fat: dayToEdit.meals.dorucak?.fat?.toString() || ''
       },
       uzina: {
         title: dayToEdit.meals.uzina?.title || '',
         description: dayToEdit.meals.uzina?.description || '',
         ingredients: dayToEdit.meals.uzina?.ingredients.join(', ') || '',
         calories: dayToEdit.meals.uzina?.calories.toString() || '',
-        prepTime: dayToEdit.meals.uzina?.prepTime || ''
+        prepTime: dayToEdit.meals.uzina?.prepTime || '',
+        protein: dayToEdit.meals.uzina?.protein?.toString() || '',
+        carbs: dayToEdit.meals.uzina?.carbs?.toString() || '',
+        fat: dayToEdit.meals.uzina?.fat?.toString() || ''
       },
       rucak: {
         title: dayToEdit.meals.rucak?.title || '',
         description: dayToEdit.meals.rucak?.description || '',
         ingredients: dayToEdit.meals.rucak?.ingredients.join(', ') || '',
         calories: dayToEdit.meals.rucak?.calories.toString() || '',
-        prepTime: dayToEdit.meals.rucak?.prepTime || ''
+        prepTime: dayToEdit.meals.rucak?.prepTime || '',
+        protein: dayToEdit.meals.rucak?.protein?.toString() || '',
+        carbs: dayToEdit.meals.rucak?.carbs?.toString() || '',
+        fat: dayToEdit.meals.rucak?.fat?.toString() || ''
       },
       vecera: {
         title: dayToEdit.meals.vecera?.title || '',
         description: dayToEdit.meals.vecera?.description || '',
         ingredients: dayToEdit.meals.vecera?.ingredients.join(', ') || '',
         calories: dayToEdit.meals.vecera?.calories.toString() || '',
-        prepTime: dayToEdit.meals.vecera?.prepTime || ''
+        prepTime: dayToEdit.meals.vecera?.prepTime || '',
+        protein: dayToEdit.meals.vecera?.protein?.toString() || '',
+        carbs: dayToEdit.meals.vecera?.carbs?.toString() || '',
+        fat: dayToEdit.meals.vecera?.fat?.toString() || ''
       }
     });
     setActivePickerMealKey(null);
@@ -648,28 +717,40 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
           description: formMeals.dorucak.description || '',
           ingredients: formMeals.dorucak.ingredients.split(',').map(i => i.trim()).filter(Boolean),
           calories: parseInt(formMeals.dorucak.calories) || 0,
-          prepTime: formMeals.dorucak.prepTime || '10 min'
+          prepTime: formMeals.dorucak.prepTime || '10 min',
+          protein: formMeals.dorucak.protein ? parseInt(formMeals.dorucak.protein) : undefined,
+          carbs: formMeals.dorucak.carbs ? parseInt(formMeals.dorucak.carbs) : undefined,
+          fat: formMeals.dorucak.fat ? parseInt(formMeals.dorucak.fat) : undefined
         },
         uzina: {
           title: formMeals.uzina.title || 'Zdrava užina',
           description: formMeals.uzina.description || '',
           ingredients: formMeals.uzina.ingredients.split(',').map(i => i.trim()).filter(Boolean),
           calories: parseInt(formMeals.uzina.calories) || 0,
-          prepTime: formMeals.uzina.prepTime || '5 min'
+          prepTime: formMeals.uzina.prepTime || '5 min',
+          protein: formMeals.uzina.protein ? parseInt(formMeals.uzina.protein) : undefined,
+          carbs: formMeals.uzina.carbs ? parseInt(formMeals.uzina.carbs) : undefined,
+          fat: formMeals.uzina.fat ? parseInt(formMeals.uzina.fat) : undefined
         },
         rucak: {
           title: formMeals.rucak.title || 'Glavni ručak',
           description: formMeals.rucak.description || '',
           ingredients: formMeals.rucak.ingredients.split(',').map(i => i.trim()).filter(Boolean),
           calories: parseInt(formMeals.rucak.calories) || 0,
-          prepTime: formMeals.rucak.prepTime || '25 min'
+          prepTime: formMeals.rucak.prepTime || '25 min',
+          protein: formMeals.rucak.protein ? parseInt(formMeals.rucak.protein) : undefined,
+          carbs: formMeals.rucak.carbs ? parseInt(formMeals.rucak.carbs) : undefined,
+          fat: formMeals.rucak.fat ? parseInt(formMeals.rucak.fat) : undefined
         },
         vecera: {
           title: formMeals.vecera.title || 'Lagana večera',
           description: formMeals.vecera.description || '',
           ingredients: formMeals.vecera.ingredients.split(',').map(i => i.trim()).filter(Boolean),
           calories: parseInt(formMeals.vecera.calories) || 0,
-          prepTime: formMeals.vecera.prepTime || '15 min'
+          prepTime: formMeals.vecera.prepTime || '15 min',
+          protein: formMeals.vecera.protein ? parseInt(formMeals.vecera.protein) : undefined,
+          carbs: formMeals.vecera.carbs ? parseInt(formMeals.vecera.carbs) : undefined,
+          fat: formMeals.vecera.fat ? parseInt(formMeals.vecera.fat) : undefined
         }
       },
       wellnessTip: 'Uživajte u svom kreiranom danu!'
@@ -677,10 +758,32 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
 
     // Calculate calories
     parsedDay.dailyCalories = parsedDay.meals.dorucak.calories + parsedDay.meals.uzina.calories + parsedDay.meals.rucak.calories + parsedDay.meals.vecera.calories;
-    // Estimate other macros roughly based on calories or simple defaults
-    parsedDay.dailyProtein = Math.round(parsedDay.dailyCalories * 0.08);
-    parsedDay.dailyCarbs = Math.round(parsedDay.dailyCalories * 0.1);
-    parsedDay.dailyFat = Math.round(parsedDay.dailyCalories * 0.02);
+    
+    // Calculate macro specifications using getMealMacros
+    const mDor = getMealMacros(parsedDay.meals.dorucak, 'dorucak');
+    const mUzi = getMealMacros(parsedDay.meals.uzina, 'uzina');
+    const mRuc = getMealMacros(parsedDay.meals.rucak, 'rucak');
+    const mVec = getMealMacros(parsedDay.meals.vecera, 'vecera');
+
+    parsedDay.meals.dorucak.protein = mDor.protein;
+    parsedDay.meals.dorucak.carbs = mDor.carbs;
+    parsedDay.meals.dorucak.fat = mDor.fat;
+
+    parsedDay.meals.uzina.protein = mUzi.protein;
+    parsedDay.meals.uzina.carbs = mUzi.carbs;
+    parsedDay.meals.uzina.fat = mUzi.fat;
+
+    parsedDay.meals.rucak.protein = mRuc.protein;
+    parsedDay.meals.rucak.carbs = mRuc.carbs;
+    parsedDay.meals.rucak.fat = mRuc.fat;
+
+    parsedDay.meals.vecera.protein = mVec.protein;
+    parsedDay.meals.vecera.carbs = mVec.carbs;
+    parsedDay.meals.vecera.fat = mVec.fat;
+
+    parsedDay.dailyProtein = mDor.protein + mUzi.protein + mRuc.protein + mVec.protein;
+    parsedDay.dailyCarbs = mDor.carbs + mUzi.carbs + mRuc.carbs + mVec.carbs;
+    parsedDay.dailyFat = mDor.fat + mUzi.fat + mRuc.fat + mVec.fat;
 
     if (activePlanId === 'official') {
       let updatedCustomDays = [...userCustomDays];
@@ -764,7 +867,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                   Moj Prilagođeni Plan — {activePlan?.name || 'Prilagođeni plan'}
                 </span>
                 <div className="flex gap-2">
-                  <button onClick={() => setActivePlanId('official')} className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                  <button onClick={() => setActivePlanId('official')} className="bg-theme-accent-light hover:bg-theme-accent text-theme-primary px-3 py-1.5 rounded-xl text-xs font-bold transition">
                     Nazad na zvanični plan
                   </button>
                   <button onClick={() => setShowCustomPlanManager(true)} className="flex items-center gap-2 bg-stone-100 hover:bg-stone-200 text-stone-700 px-4 py-2 rounded-xl text-xs font-bold transition">
@@ -844,7 +947,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                 })}
                 <button
                   onClick={handleAddWeek}
-                  className="flex items-center gap-1.5 py-2 px-4 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition shrink-0"
+                  className="flex items-center gap-1.5 py-2 px-4 rounded-xl text-xs font-bold bg-theme-accent-light text-theme-primary hover:bg-theme-accent border border-theme-accent-border transition shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" /> Dodaj Nedelju
                 </button>
@@ -876,7 +979,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                 : 'text-stone-500 hover:text-stone-800'
             }`}
           >
-            <Calendar className="w-4 h-4 text-emerald-600" />
+            <Calendar className="w-4 h-4 text-theme-primary" />
             {isEn ? 'Weekly Calendar (Drag & Drop) 📅' : 'Nedeljni Kalendar (Drag & Drop) 📅'}
           </button>
         </div>
@@ -910,7 +1013,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
               )}
               <button
                 onClick={handleOpenAddDayModal}
-                className="flex-shrink-0 p-3 bg-stone-100 hover:bg-emerald-50 text-stone-600 hover:text-emerald-700 rounded-xl transition-all"
+                className="flex-shrink-0 p-3 bg-stone-100 hover:bg-theme-accent-light text-stone-600 hover:text-theme-primary rounded-xl transition-all"
                 title="Napravi svoj dan"
               >
                 <Plus className="w-4 h-4" />
@@ -952,24 +1055,58 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                   
                   <h3 className="font-display font-extrabold text-2xl">{activeDay.dayName}</h3>
                   
-                  <div className="grid grid-cols-4 gap-4 pt-4 border-t border-white/10 text-center">
-                    <div>
-                      <div className="text-[10px] text-stone-300">Dnevne kalorije</div>
-                      <div className="text-sm md:text-base font-bold text-theme-accent transition-colors duration-500">{activeDay.dailyCalories} kcal</div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-stone-400">Proteini</div>
-                      <div className="text-sm md:text-base font-bold">{activeDay.dailyProtein}g</div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-stone-400">Ugljeni H.</div>
-                      <div className="text-sm md:text-base font-bold">{activeDay.dailyCarbs}g</div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] text-stone-400">Masti</div>
-                      <div className="text-sm md:text-base font-bold">{activeDay.dailyFat}g</div>
-                    </div>
-                  </div>
+                  {(() => {
+                    const dailyTotalG = (activeDay.dailyProtein + activeDay.dailyCarbs + activeDay.dailyFat) || 1;
+                    const dailyPPct = Math.round((activeDay.dailyProtein / dailyTotalG) * 100);
+                    const dailyCPct = Math.round((activeDay.dailyCarbs / dailyTotalG) * 100);
+                    const dailyFPct = Math.max(0, 100 - dailyPPct - dailyCPct);
+
+                    return (
+                      <div className="space-y-3 pt-4 border-t border-white/10 font-sans">
+                        <div className="grid grid-cols-4 gap-2 md:gap-4 text-center">
+                          <div>
+                            <div className="text-[10px] text-stone-300">Dnevne kalorije</div>
+                            <div className="text-sm md:text-base font-bold text-theme-accent transition-colors duration-500">{activeDay.dailyCalories} kcal</div>
+                          </div>
+                          <div>
+                            <div className="text-[10px] text-emerald-300 font-medium">Proteini</div>
+                            <div className="text-xs md:text-sm font-extrabold text-white">{activeDay.dailyProtein}g <span className="text-[10px] text-emerald-300 font-normal">({dailyPPct}%)</span></div>
+                          </div>
+                          <div>
+                            <div className="text-[10px] text-sky-300 font-medium">Ugljeni H.</div>
+                            <div className="text-xs md:text-sm font-extrabold text-white">{activeDay.dailyCarbs}g <span className="text-[10px] text-sky-300 font-normal">({dailyCPct}%)</span></div>
+                          </div>
+                          <div>
+                            <div className="text-[10px] text-rose-300 font-medium">Masti</div>
+                            <div className="text-xs md:text-sm font-extrabold text-white">{activeDay.dailyFat}g <span className="text-[10px] text-rose-300 font-normal">({dailyFPct}%)</span></div>
+                          </div>
+                        </div>
+
+                        {/* Tri-color progress bar */}
+                        <div className="space-y-1">
+                          <div className="w-full h-2.5 bg-black/30 rounded-full overflow-hidden flex border border-white/10">
+                            <div style={{ width: `${dailyPPct}%` }} className="bg-emerald-400 h-full transition-all duration-500" title={`Proteini: ${dailyPPct}%`} />
+                            <div style={{ width: `${dailyCPct}%` }} className="bg-sky-400 h-full transition-all duration-500" title={`Ugljeni Hidrati: ${dailyCPct}%`} />
+                            <div style={{ width: `${dailyFPct}%` }} className="bg-rose-400 h-full transition-all duration-500" title={`Masti: ${dailyFPct}%`} />
+                          </div>
+                          <div className="flex justify-between items-center text-[10px] text-stone-300 px-0.5">
+                            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400"></span> Proteini {dailyPPct}%</span>
+                            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-sky-400"></span> Ugljeni H. {dailyCPct}%</span>
+                            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-400"></span> Masti {dailyFPct}%</span>
+                          </div>
+                        </div>
+
+                        {/* Button for Day Macro Optimization */}
+                        <button
+                          onClick={() => setShowDayMacroModal(true)}
+                          className="w-full py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+                        >
+                          <span>⚖️</span>
+                          <span>{isEn ? 'Optimize Day Macronutrients Ratio' : 'Prilagodi i optimizuj makroe ovog dana'}</span>
+                        </button>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             ) : (
@@ -979,7 +1116,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                 <p className="text-xs max-w-sm mx-auto">Kliknite na dugme "+" u gornjem desnom uglu panela sa danima da biste kreirali svoj prvi dan u ovoj nedelji.</p>
                 <button 
                   onClick={handleOpenAddDayModal}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition"
+                  className="bg-theme-primary hover:bg-theme-primary-hover text-white font-bold px-4 py-2 rounded-xl text-xs transition"
                 >
                   Dodaj svoj dan
                 </button>
@@ -992,7 +1129,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                 {([
                   { key: 'dorucak', label: 'Doručak 🌅', color: 'border-l-amber-500' },
                   { key: 'uzina', label: 'Užina 🍎', color: 'border-l-pink-500' },
-                  { key: 'rucak', label: 'Ručak ☀️', color: 'border-l-emerald-500' },
+                  { key: 'rucak', label: 'Ručak ☀️', color: 'border-l-theme-primary' },
                   { key: 'vecera', label: 'Večera 🌌', color: 'border-l-indigo-500' }
                 ] as const).map(({ key, label, color }) => {
                   const meal: MealItem = activeDay.meals[key];
@@ -1016,15 +1153,15 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                           onClick={() => toggleMealComplete(mealId, meal.calories)}
                           className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 mt-1 transition-all ${
                             isCompleted 
-                              ? 'bg-emerald-500 border-emerald-500 text-white' 
-                              : 'border-stone-300 hover:border-emerald-500'
+                              ? 'bg-theme-primary border-theme-primary text-white' 
+                              : 'border-stone-300 hover:border-theme-primary'
                           }`}
                         >
                           {isCompleted && <Check className="w-4 h-4 stroke-[3]" />}
                         </button>
 
                         {/* Content */}
-                        <div className="flex-grow space-y-1">
+                        <div className="flex-grow space-y-2">
                           <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500">{label}</span>
                             <span className="text-stone-300 text-[10px]">•</span>
@@ -1035,12 +1172,37 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                           <h4 className="font-display font-bold text-stone-900 text-sm md:text-base">{meal.title}</h4>
                           <p className="text-stone-500 text-xs leading-relaxed">{meal.description}</p>
 
+                          {/* Per-meal Macronutrient Specifications */}
+                          {(() => {
+                            const macros = getMealMacros(meal, key);
+                            return (
+                              <div className="p-2.5 bg-stone-50/80 rounded-2xl border border-stone-200/60 space-y-1.5">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-md">
+                                    🥩 Proteini: {macros.protein}g <span className="text-[9px] text-emerald-600 font-normal">({macros.pPct}%)</span>
+                                  </span>
+                                  <span className="text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200/60 px-2 py-0.5 rounded-md">
+                                    🌾 Ugljeni H: {macros.carbs}g <span className="text-[9px] text-sky-600 font-normal">({macros.cPct}%)</span>
+                                  </span>
+                                  <span className="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200/60 px-2 py-0.5 rounded-md">
+                                    🥑 Masti: {macros.fat}g <span className="text-[9px] text-rose-600 font-normal">({macros.fPct}%)</span>
+                                  </span>
+                                </div>
+                                <div className="w-full h-1.5 bg-stone-200/60 rounded-full overflow-hidden flex">
+                                  <div style={{ width: `${macros.pPct}%` }} className="bg-emerald-500 h-full" title={`Proteini: ${macros.pPct}%`} />
+                                  <div style={{ width: `${macros.cPct}%` }} className="bg-sky-500 h-full" title={`Ugljeni H: ${macros.cPct}%`} />
+                                  <div style={{ width: `${macros.fPct}%` }} className="bg-rose-500 h-full" title={`Masti: ${macros.fPct}%`} />
+                                </div>
+                              </div>
+                            );
+                          })()}
+
                           {/* Expandable ingredients list */}
-                          <div className="pt-2 flex flex-wrap items-center gap-4">
+                          <div className="pt-2 flex flex-wrap items-center gap-2 md:gap-4">
                             <button
                               id={`expand-ingredients-${mealId}`}
                               onClick={() => setExpandedMeal(expandedMeal === mealId ? null : mealId)}
-                              className="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
+                              className="text-[11px] font-bold text-theme-primary hover:text-theme-primary-hover flex items-center gap-1"
                             >
                               {expandedMeal === mealId ? 'Sakrij sastojke ▲' : 'Pogledaj detalje ▼'}
                             </button>
@@ -1090,7 +1252,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                                     <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
                                       {meal.ingredients.map((ing, idx) => (
                                         <div key={idx} className="text-xs text-stone-600 flex items-start gap-1.5">
-                                          <span className="text-emerald-500 font-bold shrink-0">•</span>
+                                          <span className="text-theme-primary font-bold shrink-0">•</span>
                                           <span>{ing}</span>
                                         </div>
                                       ))}
@@ -1122,7 +1284,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                                     onClick={() => {
                                       onAddToShoppingList(meal.ingredients, meal.title, key === 'uzina' ? 'slatkiši' : 'obrok');
                                     }}
-                                    className="bg-[#1E3932] hover:bg-[#2D5047] text-[#C9E265] font-bold text-xs py-2 px-4 rounded-xl transition flex items-center gap-1.5 animate-fade-in"
+                                    className="bg-theme-primary hover:bg-theme-primary-hover text-theme-accent font-bold text-xs py-2 px-4 rounded-xl transition flex items-center gap-1.5 animate-fade-in"
                                   >
                                     <Plus className="w-4 h-4" /> Dodaj u šoping listu
                                   </button>
@@ -1152,7 +1314,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                           );
                           return (
                             <div 
-                              className="w-16 h-16 md:w-20 md:h-20 rounded-2xl overflow-hidden shrink-0 border border-stone-100 shadow-xs cursor-pointer group hover:border-emerald-500/50 transition-all duration-300"
+                              className="w-16 h-16 md:w-20 md:h-20 rounded-2xl overflow-hidden shrink-0 border border-stone-100 shadow-xs cursor-pointer group hover:border-theme-primary/50 transition-all duration-300"
                               onClick={() => {
                                 if (matchingRecipe) {
                                   setSelectedRecipeForModal(matchingRecipe);
@@ -1204,11 +1366,11 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
 
             {/* Wellness Tip */}
             {activeDay && activeDay.wellnessTip && (
-              <div className="bg-emerald-50/80 border border-emerald-100 p-5 rounded-3xl flex gap-3.5 shadow-xs">
-                <Heart className="w-6 h-6 text-emerald-500 shrink-0 mt-0.5" />
+              <div className="bg-theme-accent-light/80 border border-theme-accent-border p-5 rounded-3xl flex gap-3.5 shadow-xs">
+                <Heart className="w-6 h-6 text-theme-primary shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-display font-bold text-emerald-950 text-sm">Preporuka dana</h4>
-                  <p className="text-emerald-800 text-xs mt-1 leading-relaxed">{activeDay.wellnessTip}</p>
+                  <h4 className="font-display font-bold text-theme-primary text-sm">Preporuka dana</h4>
+                  <p className="text-theme-text/80 text-xs mt-1 leading-relaxed">{activeDay.wellnessTip}</p>
                 </div>
               </div>
             )}
@@ -1235,7 +1397,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                     />
                     <path
-                      className="text-emerald-600 transition-all duration-500"
+                      className="text-theme-primary transition-all duration-500"
                       strokeWidth="3.2"
                       strokeDasharray={`${Math.min((stats.caloriesConsumed / stats.calorieGoal) * 100, 100)}, 100`}
                       strokeLinecap="round"
@@ -1252,7 +1414,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
 
                 <div className="text-center mt-4 space-y-1">
                   <div className="text-xs text-stone-500 font-bold">
-                    Cilj: <span className="text-[#1E3932] font-extrabold">{Math.round((stats.caloriesConsumed / stats.calorieGoal) * 100)}%</span>
+                    Cilj: <span className="text-theme-primary font-extrabold">{Math.round((stats.caloriesConsumed / stats.calorieGoal) * 100)}%</span>
                   </div>
                   <p className="text-[10px] text-stone-400 max-w-[200px] mx-auto leading-relaxed">
                     Čekirajte obroke na levoj strani nakon što ih pojedete.
@@ -1292,7 +1454,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
 
                 <div className="flex-grow space-y-2">
                   <div className="text-xs text-stone-600 font-medium">
-                    Unos danas: <span className="font-extrabold text-[#1E3932]">{stats.waterIntake}ml</span> / {stats.waterGoal}ml
+                    Unos danas: <span className="font-extrabold text-theme-primary">{stats.waterIntake}ml</span> / {stats.waterGoal}ml
                   </div>
                   <button
                     id="add-water-cup-btn"
@@ -1331,7 +1493,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                     onClick={() => setStats(prev => ({ ...prev, mood: item.id }))}
                     className={`p-2 rounded-xl text-center border transition ${
                       stats.mood === item.id 
-                        ? 'bg-emerald-50 border-emerald-300 ring-2 ring-emerald-300/10' 
+                        ? 'bg-theme-accent-light border-theme-accent-border ring-2 ring-theme-primary/10' 
                         : 'bg-stone-50 border-stone-100 hover:bg-stone-100/50'
                     }`}
                   >
@@ -1375,7 +1537,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                 placeholder={isEn ? "Search by name or ingredients..." : "Pretraži po nazivu / sastojku..."}
                 value={calendarSearch}
                 onChange={(e) => setCalendarSearch(e.target.value)}
-                className="w-full p-2.5 pl-8 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-emerald-600 bg-stone-50"
+                className="w-full p-2.5 pl-8 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-theme-primary bg-stone-50"
               />
               <Search className="w-4 h-4 text-stone-400 absolute left-2.5 top-3" />
               {calendarSearch && (
@@ -1394,7 +1556,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                 onClick={() => setCalendarCategory('all')}
                 className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-all ${
                   calendarCategory === 'all'
-                    ? 'bg-emerald-700 text-white shadow-xs'
+                    ? 'bg-theme-primary text-theme-accent shadow-xs'
                     : 'bg-stone-50 text-stone-600 hover:bg-stone-100 border border-stone-200/50'
                 }`}
               >
@@ -1406,7 +1568,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                   onClick={() => setCalendarCategory(catKey)}
                   className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-all ${
                     calendarCategory === catKey
-                      ? 'bg-emerald-700 text-white shadow-xs'
+                      ? 'bg-theme-primary text-theme-accent shadow-xs'
                       : 'bg-stone-50 text-stone-600 hover:bg-stone-100 border border-stone-200/50'
                   }`}
                 >
@@ -1441,7 +1603,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                       e.dataTransfer.setData('text/plain', recipe.id);
                       e.dataTransfer.effectAllowed = 'move';
                     }}
-                    className="p-2.5 bg-white border border-stone-200/70 hover:border-emerald-500 rounded-2xl cursor-grab active:cursor-grabbing transition duration-200 flex items-center justify-between gap-2 shadow-xs hover:shadow-md group relative font-sans"
+                    className="p-2.5 bg-white border border-stone-200/70 hover:border-theme-primary rounded-2xl cursor-grab active:cursor-grabbing transition duration-200 flex items-center justify-between gap-2 shadow-xs hover:shadow-md group relative font-sans"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="relative shrink-0">
@@ -1465,7 +1627,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                         </div>
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-bold text-xs text-stone-800 leading-tight truncate group-hover:text-emerald-900">
+                        <h4 className="font-bold text-xs text-stone-800 leading-tight truncate group-hover:text-theme-primary">
                           {recipe.title}
                         </h4>
                         <div className="flex items-center gap-1.5 mt-1">
@@ -1495,7 +1657,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                             setMobileAssignMealKey('vecera');
                           }
                         }}
-                        className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 p-1.5 rounded-xl transition"
+                        className="bg-theme-accent-light hover:bg-theme-accent text-theme-primary p-1.5 rounded-xl transition"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -1508,12 +1670,12 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
 
           {/* Right Column: Weekly Grid */}
           <div className="xl:col-span-3 space-y-4">
-            <div className="bg-[#1E3932] text-emerald-100 rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+            <div className="bg-theme-primary text-theme-accent rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
               <div>
                 <h3 className="font-display font-extrabold text-lg text-white">
                   {isEn ? `Weekly Meal Calendar — Week ${selectedWeek}` : `Nedeljni Kalendar Obroka — Nedelja ${selectedWeek}`}
                 </h3>
-                <p className="text-emerald-200 text-xs mt-0.5 font-sans">
+                <p className="text-theme-accent/80 text-xs mt-0.5 font-sans">
                   {isEn ? 'Drag healthy recipes directly into meal slots' : 'Prevucite zdrave recepte direktno u polja za doručak, užinu, ručak ili večeru.'}
                 </p>
               </div>
@@ -1548,7 +1710,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                       {([
                         { key: 'dorucak', label: isEn ? 'Breakfast' : 'Doručak', emoji: '🌅', color: 'border-l-amber-400 bg-amber-50/15' },
                         { key: 'uzina', label: isEn ? 'Snack' : 'Užina', emoji: '🍎', color: 'border-l-pink-400 bg-pink-50/15' },
-                        { key: 'rucak', label: isEn ? 'Lunch' : 'Ručak', emoji: '☀️', color: 'border-l-emerald-400 bg-emerald-50/15' },
+                        { key: 'rucak', label: isEn ? 'Lunch' : 'Ručak', emoji: '☀️', color: 'border-l-theme-primary bg-theme-accent-light/15' },
                         { key: 'vecera', label: isEn ? 'Dinner' : 'Večera', emoji: '🌌', color: 'border-l-indigo-400 bg-indigo-50/15' }
                       ] as const).map(({ key, label, emoji, color }) => {
                         const meal = day.meals[key];
@@ -1577,7 +1739,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                             }}
                             className={`border border-stone-200/60 border-l-4 rounded-xl p-2.5 transition-all duration-300 flex flex-col justify-between gap-1 group/slot ${color} ${
                               isOver 
-                                ? 'border-dashed border-emerald-500 scale-[1.02] bg-emerald-50/40 ring-2 ring-emerald-500/20' 
+                                ? 'border-dashed border-theme-primary scale-[1.02] bg-theme-accent-light/40 ring-2 ring-theme-primary/20' 
                                 : ''
                             }`}
                           >
@@ -1596,21 +1758,29 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                               )}
                             </div>
 
-                            {meal ? (
-                              <div className="mt-0.5 min-w-0">
-                                <p className="font-bold text-xs text-stone-800 leading-tight truncate">
-                                  {meal.title}
-                                </p>
-                                <div className="flex items-center gap-1.5 mt-0.5">
-                                  <span className="text-[8px] font-bold text-amber-700 bg-amber-50 px-1 rounded">
-                                    {meal.calories} kcal
-                                  </span>
-                                  <span className="text-[8px] text-stone-400">
-                                    {meal.prepTime}
-                                  </span>
+                            {meal ? (() => {
+                              const macros = getMealMacros(meal, key);
+                              return (
+                                <div className="mt-0.5 min-w-0 space-y-1">
+                                  <p className="font-bold text-xs text-stone-800 leading-tight truncate">
+                                    {meal.title}
+                                  </p>
+                                  <div className="flex flex-wrap items-center gap-1">
+                                    <span className="text-[8px] font-bold text-amber-700 bg-amber-50 px-1 rounded">
+                                      {meal.calories} kcal
+                                    </span>
+                                    <span className="text-[8px] text-stone-400">
+                                      {meal.prepTime}
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-1 text-[8px] font-bold">
+                                    <span className="text-emerald-700 bg-emerald-50 px-1 rounded">P: {macros.protein}g</span>
+                                    <span className="text-sky-700 bg-sky-50 px-1 rounded">UH: {macros.carbs}g</span>
+                                    <span className="text-rose-700 bg-rose-50 px-1 rounded">M: {macros.fat}g</span>
+                                  </div>
                                 </div>
-                              </div>
-                            ) : (
+                              );
+                            })() : (
                               <div className="py-2.5 border border-dashed border-stone-200 rounded-lg text-center mt-1">
                                 <span className="text-[9px] text-stone-400 font-medium">
                                   {isOver ? (isEn ? 'Drop here!' : 'Spusti obrok!') : (isEn ? '+ Drag or Add' : '+ Prevuci')}
@@ -1623,12 +1793,15 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-stone-100 mt-4 flex items-center justify-between text-[10px] font-sans">
-                    <div className="text-stone-400">
-                      {isEn ? 'Protein:' : 'Proteini:'} <span className="font-bold text-stone-700">{day.dailyProtein}g</span>
+                  <div className="pt-3 border-t border-stone-100 mt-4 flex flex-wrap items-center justify-between text-[10px] font-sans gap-1">
+                    <div className="text-stone-500">
+                      P: <span className="font-bold text-emerald-700">{day.dailyProtein}g</span>
                     </div>
-                    <div className="text-stone-400">
-                      {isEn ? 'Fat:' : 'Masti:'} <span className="font-bold text-stone-700">{day.dailyFat}g</span>
+                    <div className="text-stone-500">
+                      UH: <span className="font-bold text-sky-700">{day.dailyCarbs}g</span>
+                    </div>
+                    <div className="text-stone-500">
+                      M: <span className="font-bold text-rose-700">{day.dailyFat}g</span>
                     </div>
                   </div>
                 </div>
@@ -1670,7 +1843,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
               />
               <div className="min-w-0">
                 <h4 className="font-bold text-sm text-stone-950 leading-tight truncate">{mobileAssigningRecipe.title}</h4>
-                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded mt-1 inline-block">
+                <span className="text-[11px] font-bold text-theme-primary bg-theme-accent-light px-1.5 py-0.5 rounded mt-1 inline-block">
                   {mobileAssigningRecipe.calories} kcal
                 </span>
               </div>
@@ -1685,7 +1858,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                 <select
                   value={mobileAssignDayIdx}
                   onChange={(e) => setMobileAssignDayIdx(parseInt(e.target.value))}
-                  className="w-full p-2.5 rounded-xl border border-stone-200 text-sm font-medium focus:outline-none focus:border-emerald-600 bg-white"
+                  className="w-full p-2.5 rounded-xl border border-stone-200 text-sm font-medium focus:outline-none focus:border-theme-primary bg-white"
                 >
                   {mealPlan.days.map((day, idx) => (
                     <option key={idx} value={idx}>
@@ -1713,7 +1886,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                       onClick={() => setMobileAssignMealKey(key)}
                       className={`py-2 px-3 rounded-xl border font-bold text-xs transition ${
                         mobileAssignMealKey === key
-                          ? 'bg-[#1E3932] text-[#EBE5D9] border-[#1E3932]'
+                          ? 'bg-theme-primary text-theme-accent border-theme-primary'
                           : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'
                       }`}
                     >
@@ -1736,7 +1909,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                   handleUpdateMeal(mobileAssignDayIdx, mobileAssignMealKey, mobileAssigningRecipe);
                   setMobileAssigningRecipe(null);
                 }}
-                className="flex-1 bg-[#1E3932] text-white font-bold py-2.5 rounded-xl text-xs hover:bg-emerald-950 transition shadow-xs"
+                className="flex-1 bg-theme-primary text-white font-bold py-2.5 rounded-xl text-xs hover:bg-theme-primary-hover transition shadow-xs"
               >
                 {isEn ? 'Schedule' : 'Rasporedi'}
               </button>
@@ -1828,14 +2001,14 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                   value={formDayName}
                   onChange={(e) => setFormDayName(e.target.value)}
                   placeholder="npr. 'Moj Savršeni Utorak', 'Dan 1'..." 
-                  className="w-full p-3 rounded-xl border border-stone-200 focus:outline-none focus:border-emerald-600 text-sm font-medium" 
+                  className="w-full p-3 rounded-xl border border-stone-200 focus:outline-none focus:border-theme-primary text-sm font-medium" 
                 />
               </div>
 
               {(['dorucak', 'uzina', 'rucak', 'vecera'] as const).map(mealKey => (
                 <div key={mealKey} className="p-4 bg-stone-50/50 rounded-2xl border border-stone-100 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-2">
-                    <h4 className="font-bold text-xs uppercase tracking-wider text-emerald-800 flex items-center gap-1">
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-theme-primary flex items-center gap-1">
                       🥦 {mealKey === 'dorucak' ? 'Doručak' : mealKey === 'uzina' ? 'Užina' : mealKey === 'rucak' ? 'Ručak' : 'Večera'}
                     </h4>
                     <button
@@ -1854,7 +2027,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                           setRecipeSearchQuery('');
                         }
                       }}
-                      className="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100/70 px-2.5 py-1.5 rounded-lg transition-all duration-300 self-start sm:self-auto"
+                      className="text-[11px] font-bold text-theme-primary hover:text-theme-primary-hover flex items-center gap-1 bg-theme-accent-light hover:bg-theme-accent px-2.5 py-1.5 rounded-lg transition-all duration-300 self-start sm:self-auto"
                     >
                       <BookOpen className="w-3 h-3" />
                       {activePickerMealKey === mealKey ? 'Zatvori pretragu ✕' : 'Izaberi iz baze recepata 📋'}
@@ -1871,7 +2044,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                             placeholder="Pretraži po nazivu (npr. 'mus', 'salata', 'hleb')..."
                             value={recipeSearchQuery}
                             onChange={(e) => setRecipeSearchQuery(e.target.value)}
-                            className="w-full p-2.5 pl-8 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-emerald-600 font-medium"
+                            className="w-full p-2.5 pl-8 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-theme-primary font-medium"
                           />
                           <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-3" />
                         </div>
@@ -1883,7 +2056,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                             onClick={() => setSelectedRecipeCategory('all')}
                             className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-all ${
                               selectedRecipeCategory === 'all'
-                                ? 'bg-emerald-700 text-white'
+                                ? 'bg-theme-primary text-theme-accent'
                                 : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50'
                             }`}
                           >
@@ -1896,7 +2069,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                               onClick={() => setSelectedRecipeCategory(catKey)}
                               className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-all ${
                                 selectedRecipeCategory === catKey
-                                  ? 'bg-emerald-700 text-white'
+                                  ? 'bg-theme-primary text-theme-accent'
                                   : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50'
                               }`}
                             >
@@ -1931,12 +2104,15 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                                     description: recipe.funFact || recipe.instructions[0] || 'Zdrav obrok pripremljen po hemijskom principu.',
                                     ingredients: recipe.ingredients.join(', '),
                                     calories: recipe.calories.toString(),
-                                    prepTime: `${recipe.prepTime} min`
+                                    prepTime: `${recipe.prepTime} min`,
+                                    protein: (recipe.protein || 0).toString(),
+                                    carbs: (recipe.carbs || 0).toString(),
+                                    fat: (recipe.fat || 0).toString()
                                   }
                                 }));
                                 setActivePickerMealKey(null);
                               }}
-                              className="p-2 bg-white hover:bg-emerald-50 rounded-lg border border-stone-200/60 hover:border-emerald-300 cursor-pointer flex justify-between items-center transition group"
+                              className="p-2 bg-white hover:bg-theme-accent-light rounded-lg border border-stone-200/60 hover:border-theme-primary cursor-pointer flex justify-between items-center transition group"
                             >
                               <div className="flex items-center gap-2">
                                 <img
@@ -1955,7 +2131,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                                   className="w-8 h-8 rounded-md object-cover"
                                 />
                                 <div className="text-left">
-                                  <p className="text-[11px] font-bold text-stone-800 group-hover:text-emerald-900 leading-tight">
+                                  <p className="text-[11px] font-bold text-stone-800 group-hover:text-theme-primary leading-tight">
                                     {recipe.title}
                                   </p>
                                   <p className="text-[9px] text-stone-500">
@@ -1964,7 +2140,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                                 </div>
                               </div>
                               <div className="text-right">
-                                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                                <span className="text-[10px] font-bold text-theme-primary bg-theme-accent-light px-1.5 py-0.5 rounded">
                                   {recipe.calories} kcal
                                 </span>
                               </div>
@@ -1983,7 +2159,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                         placeholder="Upišite sami ili izaberite iz baze" 
                         value={formMeals[mealKey].title}
                         onChange={(e) => handleMealChange(mealKey, 'title', e.target.value)}
-                        className="w-full p-2.5 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-emerald-600 font-medium" 
+                        className="w-full p-2.5 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-theme-primary font-medium" 
                       />
                     </div>
                     <div className="space-y-1">
@@ -1993,7 +2169,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                         placeholder="Kratak opis ili zabavna činjenica" 
                         value={formMeals[mealKey].description}
                         onChange={(e) => handleMealChange(mealKey, 'description', e.target.value)}
-                        className="w-full p-2.5 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-emerald-600 font-medium" 
+                        className="w-full p-2.5 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-theme-primary font-medium" 
                       />
                     </div>
                   </div>
@@ -2004,28 +2180,58 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                       placeholder="Sastojak 1, Sastojak 2, Sastojak 3..." 
                       value={formMeals[mealKey].ingredients}
                       onChange={(e) => handleMealChange(mealKey, 'ingredients', e.target.value)}
-                      className="w-full p-2.5 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-emerald-600 font-medium" 
+                      className="w-full p-2.5 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-theme-primary font-medium" 
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                     <div className="space-y-1">
                       <label className="text-[9px] font-bold text-stone-400 uppercase">Kalorije (kcal)</label>
                       <input 
                         type="number" 
-                        placeholder="Kalorije (kcal)" 
+                        placeholder="kcal" 
                         value={formMeals[mealKey].calories}
                         onChange={(e) => handleMealChange(mealKey, 'calories', e.target.value)}
-                        className="w-full p-2.5 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-emerald-600 font-medium" 
+                        className="w-full p-2.5 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-theme-primary font-medium" 
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[9px] font-bold text-stone-400 uppercase">Vreme pripreme</label>
+                      <label className="text-[9px] font-bold text-emerald-600 uppercase">Proteini (g)</label>
+                      <input 
+                        type="number" 
+                        placeholder="g" 
+                        value={formMeals[mealKey].protein}
+                        onChange={(e) => handleMealChange(mealKey, 'protein', e.target.value)}
+                        className="w-full p-2.5 rounded-lg border border-emerald-200 text-xs bg-emerald-50/20 focus:outline-none focus:border-emerald-500 font-medium" 
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-bold text-sky-600 uppercase">Ugljeni H. (g)</label>
+                      <input 
+                        type="number" 
+                        placeholder="g" 
+                        value={formMeals[mealKey].carbs}
+                        onChange={(e) => handleMealChange(mealKey, 'carbs', e.target.value)}
+                        className="w-full p-2.5 rounded-lg border border-sky-200 text-xs bg-sky-50/20 focus:outline-none focus:border-sky-500 font-medium" 
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-bold text-rose-600 uppercase">Masti (g)</label>
+                      <input 
+                        type="number" 
+                        placeholder="g" 
+                        value={formMeals[mealKey].fat}
+                        onChange={(e) => handleMealChange(mealKey, 'fat', e.target.value)}
+                        className="w-full p-2.5 rounded-lg border border-rose-200 text-xs bg-rose-50/20 focus:outline-none focus:border-rose-500 font-medium" 
+                      />
+                    </div>
+                    <div className="space-y-1 col-span-2 md:col-span-1">
+                      <label className="text-[9px] font-bold text-stone-400 uppercase">Vreme pripr.</label>
                       <input 
                         type="text" 
-                        placeholder="Vreme pripreme (npr. '15 min')" 
+                        placeholder="npr. 15 min" 
                         value={formMeals[mealKey].prepTime}
                         onChange={(e) => handleMealChange(mealKey, 'prepTime', e.target.value)}
-                        className="w-full p-2.5 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-emerald-600 font-medium" 
+                        className="w-full p-2.5 rounded-lg border border-stone-200 text-xs bg-white focus:outline-none focus:border-theme-primary font-medium" 
                       />
                     </div>
                   </div>
@@ -2085,7 +2291,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/20 to-transparent flex flex-col justify-end p-6">
-                <span className="self-start mb-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border bg-white text-emerald-700 border-emerald-200">
+                <span className="self-start mb-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border bg-theme-accent-light text-theme-primary border-theme-accent-border/30">
                   {selectedRecipeForModal.category === 'slatkiši' ? 'Zdravi Slatkiš 🍰' : 'Zdravi Obrok 🍽️'}
                 </span>
                 <h2 className="font-display font-bold text-2xl md:text-3xl text-white">
@@ -2112,7 +2318,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                 </div>
                 <div>
                   <div className="text-xs text-stone-500 font-medium font-sans">Proteini</div>
-                  <div className="text-lg font-bold font-display text-emerald-600">{selectedRecipeForModal.protein}g</div>
+                  <div className="text-lg font-bold font-display text-theme-primary">{selectedRecipeForModal.protein}g</div>
                 </div>
                 <div>
                   <div className="text-xs text-stone-500 font-medium font-sans">Ugljeni H.</div>
@@ -2134,7 +2340,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                   </div>
                 </div>
                 <div className="bg-stone-100 p-3 rounded-xl flex items-center gap-2.5 text-stone-700">
-                  <Award className="w-5 h-5 text-emerald-500 shrink-0" />
+                  <Award className="w-5 h-5 text-theme-primary shrink-0" />
                   <div>
                     <div className="text-[10px] text-stone-500 uppercase tracking-wider font-sans">Težina recepta</div>
                     <div className="text-sm font-semibold font-sans">{selectedRecipeForModal.difficulty || 'Lako'}</div>
@@ -2153,7 +2359,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                   <ul className="space-y-2">
                     {selectedRecipeForModal.ingredients.map((ing, idx) => (
                       <li key={idx} className="text-sm text-stone-600 flex items-start gap-2">
-                        <span className="text-emerald-500 font-bold shrink-0">•</span>
+                        <span className="text-theme-primary font-bold shrink-0">•</span>
                         <span>{ing}</span>
                       </li>
                     ))}
@@ -2202,7 +2408,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                   onAddToShoppingList(selectedRecipeForModal.ingredients, selectedRecipeForModal.title, selectedRecipeForModal.category);
                   setSelectedRecipeForModal(null);
                 }}
-                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 rounded-2xl transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 text-sm"
+                className="flex-1 bg-theme-primary hover:bg-theme-primary-hover text-white font-medium py-3 rounded-2xl transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 text-sm"
               >
                 <Plus className="w-4 h-4" /> Ubaci sve sastojke u šoping listu
               </button>
@@ -2215,6 +2421,248 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
               </button>
             </div>
 
+          </div>
+        </div>
+      )}
+
+      {/* DAY MACRONUTRIENT OPTIMIZATION MODAL */}
+      {showDayMacroModal && activeDay && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in font-sans">
+          <div className="bg-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border border-stone-100 flex flex-col max-h-[90vh]">
+            {/* Header */}
+            <div className="bg-theme-primary text-white p-5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-300 text-lg">
+                  ⚖️
+                </div>
+                <div>
+                  <h3 className="font-display font-bold text-lg text-white">
+                    {isEn ? 'Optimize Day Macros' : 'Optimizacija makronutrijenata dana'}
+                  </h3>
+                  <p className="text-xs text-stone-300">
+                    {activeDay.dayName} • Ukupno {activeDay.dailyCalories} kcal
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowDayMacroModal(false)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Content */}
+            <div className="p-6 space-y-6 overflow-y-auto">
+              {/* Presets */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-stone-700 uppercase tracking-wider">Preporučeni ciljevi unosa</label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    onClick={() => setDayMacroGoal({ pPct: 30, cPct: 45, fPct: 25 })}
+                    className={`p-3 rounded-2xl border text-left transition ${
+                      dayMacroGoal.pPct === 30 && dayMacroGoal.cPct === 45
+                        ? 'border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20'
+                        : 'border-stone-200 hover:border-stone-300 bg-stone-50'
+                    }`}
+                  >
+                    <div className="font-bold text-xs text-stone-800">Izbalansiran</div>
+                    <div className="text-[10px] text-stone-500 mt-1">30% P • 45% UH • 25% M</div>
+                  </button>
+                  <button
+                    onClick={() => setDayMacroGoal({ pPct: 40, cPct: 30, fPct: 30 })}
+                    className={`p-3 rounded-2xl border text-left transition ${
+                      dayMacroGoal.pPct === 40 && dayMacroGoal.cPct === 30
+                        ? 'border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20'
+                        : 'border-stone-200 hover:border-stone-300 bg-stone-50'
+                    }`}
+                  >
+                    <div className="font-bold text-xs text-stone-800">Visoko-Proteinski</div>
+                    <div className="text-[10px] text-stone-500 mt-1">40% P • 30% UH • 30% M</div>
+                  </button>
+                  <button
+                    onClick={() => setDayMacroGoal({ pPct: 25, cPct: 55, fPct: 20 })}
+                    className={`p-3 rounded-2xl border text-left transition ${
+                      dayMacroGoal.pPct === 25 && dayMacroGoal.cPct === 55
+                        ? 'border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20'
+                        : 'border-stone-200 hover:border-stone-300 bg-stone-50'
+                    }`}
+                  >
+                    <div className="font-bold text-xs text-stone-800">Umeren Inzulinski</div>
+                    <div className="text-[10px] text-stone-500 mt-1">25% P • 55% UH • 20% M</div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Sliders / Percent inputs */}
+              <div className="space-y-4 p-4 bg-stone-50 rounded-2xl border border-stone-200/60">
+                <div className="flex justify-between items-center text-xs font-bold text-stone-700">
+                  <span>Procentualni cilj celog dana</span>
+                  <span className={dayMacroGoal.pPct + dayMacroGoal.cPct + dayMacroGoal.fPct === 100 ? 'text-emerald-600' : 'text-amber-600'}>
+                    Ukupno: {dayMacroGoal.pPct + dayMacroGoal.cPct + dayMacroGoal.fPct}%
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  <div>
+                    <div className="flex justify-between text-xs font-medium text-emerald-800 mb-1">
+                      <span>🥩 Proteini</span>
+                      <span className="font-bold">{dayMacroGoal.pPct}% ({Math.round((activeDay.dailyCalories * (dayMacroGoal.pPct/100))/4)}g)</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="60"
+                      value={dayMacroGoal.pPct}
+                      onChange={(e) => setDayMacroGoal(prev => ({ ...prev, pPct: parseInt(e.target.value) }))}
+                      className="w-full accent-emerald-500"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs font-medium text-sky-800 mb-1">
+                      <span>🌾 Ugljeni Hidrati</span>
+                      <span className="font-bold">{dayMacroGoal.cPct}% ({Math.round((activeDay.dailyCalories * (dayMacroGoal.cPct/100))/4)}g)</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="70"
+                      value={dayMacroGoal.cPct}
+                      onChange={(e) => setDayMacroGoal(prev => ({ ...prev, cPct: parseInt(e.target.value) }))}
+                      className="w-full accent-sky-500"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs font-medium text-rose-800 mb-1">
+                      <span>🥑 Masti</span>
+                      <span className="font-bold">{dayMacroGoal.fPct}% ({Math.round((activeDay.dailyCalories * (dayMacroGoal.fPct/100))/9)}g)</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="50"
+                      value={dayMacroGoal.fPct}
+                      onChange={(e) => setDayMacroGoal(prev => ({ ...prev, fPct: parseInt(e.target.value) }))}
+                      className="w-full accent-rose-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Comparison table */}
+              {(() => {
+                const totalCal = activeDay.dailyCalories || 1800;
+                const targetPGrams = Math.round((totalCal * (dayMacroGoal.pPct / 100)) / 4);
+                const targetCGrams = Math.round((totalCal * (dayMacroGoal.cPct / 100)) / 4);
+                const targetFGrams = Math.round((totalCal * (dayMacroGoal.fPct / 100)) / 9);
+
+                return (
+                  <div className="p-4 bg-emerald-50/50 border border-emerald-200/60 rounded-2xl space-y-3">
+                    <h4 className="font-bold text-xs text-emerald-900 uppercase tracking-wide">Poređenje sa trenutnim obrocima dana</h4>
+                    <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                      <div className="p-2 bg-white rounded-xl border border-stone-200/60">
+                        <div className="text-[10px] text-stone-500">Proteini</div>
+                        <div className="text-stone-400 line-through text-[11px]">{activeDay.dailyProtein}g</div>
+                        <div className="font-bold text-emerald-700 text-sm">{targetPGrams}g</div>
+                      </div>
+                      <div className="p-2 bg-white rounded-xl border border-stone-200/60">
+                        <div className="text-[10px] text-stone-500">Ugljeni H.</div>
+                        <div className="text-stone-400 line-through text-[11px]">{activeDay.dailyCarbs}g</div>
+                        <div className="font-bold text-sky-700 text-sm">{targetCGrams}g</div>
+                      </div>
+                      <div className="p-2 bg-white rounded-xl border border-stone-200/60">
+                        <div className="text-[10px] text-stone-500">Masti</div>
+                        <div className="text-stone-400 line-through text-[11px]">{activeDay.dailyFat}g</div>
+                        <div className="font-bold text-rose-700 text-sm">{targetFGrams}g</div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* Footer */}
+            <div className="p-4 bg-stone-50 border-t border-stone-100 flex justify-end gap-2">
+              <button
+                onClick={() => setShowDayMacroModal(false)}
+                className="bg-white border border-stone-200 text-stone-700 font-bold px-4 py-2.5 rounded-xl text-xs hover:bg-stone-50 transition"
+              >
+                Otkaži
+              </button>
+              <button
+                onClick={() => {
+                  const totalCal = activeDay.dailyCalories || 1800;
+                  const targetPGrams = Math.round((totalCal * (dayMacroGoal.pPct / 100)) / 4);
+                  const targetCGrams = Math.round((totalCal * (dayMacroGoal.cPct / 100)) / 4);
+                  const targetFGrams = Math.round((totalCal * (dayMacroGoal.fPct / 100)) / 9);
+
+                  const currP = activeDay.dailyProtein || 1;
+                  const currC = activeDay.dailyCarbs || 1;
+                  const currF = activeDay.dailyFat || 1;
+
+                  const pFactor = targetPGrams / currP;
+                  const cFactor = targetCGrams / currC;
+                  const fFactor = targetFGrams / currF;
+
+                  const updatedMeals = { ...activeDay.meals };
+                  (['dorucak', 'uzina', 'rucak', 'vecera'] as const).forEach(mKey => {
+                    if (updatedMeals[mKey]) {
+                      const m = getMealMacros(updatedMeals[mKey], mKey);
+                      updatedMeals[mKey] = {
+                        ...updatedMeals[mKey],
+                        protein: Math.round(m.protein * pFactor),
+                        carbs: Math.round(m.carbs * cFactor),
+                        fat: Math.round(m.fat * fFactor)
+                      };
+                    }
+                  });
+
+                  // Create updated day
+                  const updatedDay: DayPlan = {
+                    ...activeDay,
+                    meals: updatedMeals,
+                    dailyProtein: targetPGrams,
+                    dailyCarbs: targetCGrams,
+                    dailyFat: targetFGrams
+                  };
+
+                  if (activePlanId === 'official') {
+                    const officialDaysCount = (mealPlan?.days.length || 0) - userCustomDays.length;
+                    const customIndex = selectedDayIdx - officialDaysCount;
+                    if (customIndex >= 0) {
+                      const newCustomDays = [...userCustomDays];
+                      newCustomDays[customIndex] = updatedDay;
+                      setUserCustomDays(newCustomDays);
+                      localStorage.setItem('zdrava_ishrana_custom_days', JSON.stringify(newCustomDays));
+                    }
+                  } else {
+                    const updatedPlans = customPlans.map(plan => {
+                      if (plan.id === activePlanId) {
+                        const updatedWeeks = plan.weeks.map((week, wIdx) => {
+                          if (wIdx === selectedWeek - 1) {
+                            const updatedDays = [...week.days];
+                            updatedDays[selectedDayIdx] = updatedDay;
+                            return { ...week, days: updatedDays };
+                          }
+                          return week;
+                        });
+                        return { ...plan, weeks: updatedWeeks };
+                      }
+                      return plan;
+                    });
+                    saveCustomPlans(updatedPlans);
+                  }
+
+                  setShowDayMacroModal(false);
+                  alert('Makronutrijenti dana su uspešno optimizovani i usklađeni sa preporukama!');
+                }}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-sm flex items-center gap-2"
+              >
+                <span>✨</span> Primeni i optimizuj obroke
+              </button>
+            </div>
           </div>
         </div>
       )}
