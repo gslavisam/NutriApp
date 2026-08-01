@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { MealPlan, UserStats, MealItem, DayPlan, Recipe, CustomPlan, WeekPlan } from '../types';
 import { Sparkles, Calendar, Award, Flame, Heart, Activity, Plus, RefreshCw, Check, CheckCircle2, ChevronRight, MessageSquare, BookOpen, Clock, Lightbulb, X, FileText, Search, GripVertical, Copy } from 'lucide-react';
 import { WEEK_1_PLAN, WEEK_2_PLAN, WEEK_3_PLAN, WEEK_4_PLAN, WEEK_5_PLAN, WEEK_6_PLAN, generateWeekPlan } from '../data/weeksData';
+import { INITIAL_MM_14_PLAN } from '../data/mmProgramData';
 import { BASE_RECIPES } from '../data/recipes';
 import CustomPlanManager from './CustomPlanManager';
+import MMProgramRulesModal from './MMProgramRulesModal';
 import { getBestImageForRecipe, getLocalRecipeImagePath } from '../utils/imageMatcher';
 
 const CATEGORY_NAMES_SERBIAN: Record<string, string> = {
@@ -267,15 +269,38 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
   };
 
   // 12 Weeks Program Setup
-  const [selectedWeek, setSelectedWeek] = useState<number>(1);
-  const [selectedDayIdx, setSelectedDayIdx] = useState<number>(0); // Starts on Friday (Day 1)
+  const [selectedWeek, setSelectedWeekState] = useState<number>(() => {
+    const saved = localStorage.getItem('zdrava_ishrana_selected_week');
+    return saved ? parseInt(saved, 10) : 1;
+  });
+  const setSelectedWeek = (week: number) => {
+    setSelectedWeekState(week);
+    localStorage.setItem('zdrava_ishrana_selected_week', week.toString());
+  };
+
+  const [selectedDayIdx, setSelectedDayIdxState] = useState<number>(() => {
+    const saved = localStorage.getItem('zdrava_ishrana_selected_day_idx');
+    return saved ? parseInt(saved, 10) : 0;
+  });
+  const setSelectedDayIdx = (idx: number) => {
+    setSelectedDayIdxState(idx);
+    localStorage.setItem('zdrava_ishrana_selected_day_idx', idx.toString());
+  };
+
   const [mealPlan, setMealPlan] = useState<MealPlan | null>(null);
   const [userCustomDays, setUserCustomDays] = useState<DayPlan[]>([]);
   const [showCustomDayModal, setShowCustomDayModal] = useState(false);
   const [showCustomPlanManager, setShowCustomPlanManager] = useState(false);
+  const [showMMRulesModal, setShowMMRulesModal] = useState(false);
 
   // Custom Plan States
-  const [activePlanId, setActivePlanId] = useState<string>('official');
+  const [activePlanId, setActivePlanIdState] = useState<string>(() => {
+    return localStorage.getItem('zdrava_ishrana_active_plan_id') || 'mm-14-weeks';
+  });
+  const setActivePlanId = (id: string) => {
+    setActivePlanIdState(id);
+    localStorage.setItem('zdrava_ishrana_active_plan_id', id);
+  };
   const [customPlans, setCustomPlans] = useState<CustomPlan[]>([]);
   const [editingDayIdx, setEditingDayIdx] = useState<number | null>(null);
   
@@ -298,9 +323,23 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
       setUserCustomDays(JSON.parse(savedDays));
     }
     const savedPlans = localStorage.getItem('zdrava_ishrana_custom_plans');
+    let loadedPlans: CustomPlan[] = [];
     if (savedPlans) {
-      setCustomPlans(JSON.parse(savedPlans));
+      try {
+        loadedPlans = JSON.parse(savedPlans);
+      } catch (e) {
+        loadedPlans = [];
+      }
     }
+    // Always sync 'mm-14-weeks' with the latest JSON data from INITIAL_MM_14_PLAN
+    const mmIndex = loadedPlans.findIndex(p => p.id === 'mm-14-weeks');
+    if (mmIndex >= 0) {
+      loadedPlans[mmIndex] = INITIAL_MM_14_PLAN;
+    } else {
+      loadedPlans = [INITIAL_MM_14_PLAN, ...loadedPlans];
+    }
+    localStorage.setItem('zdrava_ishrana_custom_plans', JSON.stringify(loadedPlans));
+    setCustomPlans(loadedPlans);
   }, []);
 
   const saveCustomPlans = (newPlans: CustomPlan[]) => {
@@ -328,6 +367,47 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
 
   const [expandedMeal, setExpandedMeal] = useState<string | null>(null);
   const [selectedRecipeForModal, setSelectedRecipeForModal] = useState<Recipe | null>(null);
+  const [isGeneratingModalImprovements, setIsGeneratingModalImprovements] = useState(false);
+  const [modalImprovementError, setModalImprovementError] = useState<string | null>(null);
+
+  const handleGenerateModalImprovements = async () => {
+    if (!selectedRecipeForModal || isGeneratingModalImprovements) return;
+    setIsGeneratingModalImprovements(true);
+    setModalImprovementError(null);
+
+    try {
+      const response = await fetch('/api/generate-improvements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: selectedRecipeForModal.title,
+          ingredients: selectedRecipeForModal.ingredients,
+          instructions: selectedRecipeForModal.instructions
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Neuspešno generisanje poboljšanja.');
+      }
+
+      const data = await response.json();
+      if (data.improvements && Array.isArray(data.improvements)) {
+        setSelectedRecipeForModal(prev => prev ? ({
+          ...prev,
+          improvements: data.improvements,
+          improvementsEn: data.improvementsEn || [],
+          funFact: data.funFact || prev.funFact,
+          funFactEn: data.funFactEn || prev.funFactEn
+        }) : null);
+      } else {
+        throw new Error('Nisu dobijeni ispravni podaci sa servera.');
+      }
+    } catch (err: any) {
+      setModalImprovementError(err.message || 'Greška tokom poziva AI servisa.');
+    } finally {
+      setIsGeneratingModalImprovements(false);
+    }
+  };
 
   // Smart Recipe Matcher
   const findMatchingRecipe = (mealTitle: string): Recipe | undefined => {
@@ -337,17 +417,18 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
     let found = BASE_RECIPES.find(r => r.title.toLowerCase().trim() === cleanTitle);
     if (found) return found;
 
-    // 2. Try substring match where recipe title is inside meal title or vice versa
+    // 2. Try substring match where recipe title is inside meal title or vice versa (for meaningful titles >= 5 chars)
     found = BASE_RECIPES.find(r => {
       const rTitle = r.title.toLowerCase().trim();
-      return cleanTitle.includes(rTitle) || rTitle.includes(cleanTitle);
+      return (cleanTitle.length >= 5 && rTitle.length >= 5) && (cleanTitle.includes(rTitle) || rTitle.includes(cleanTitle));
     });
     if (found) return found;
 
-    // 3. Try fuzzy match based on common words (e.g. at least 2 words of length >= 4 match)
-    const getWords = (str: string) => str.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "").split(/\s+/).filter(w => w.length >= 4);
+    // 3. Try fuzzy match based on common words (at least 2 words of length >= 4 match)
+    const stopWords = new Set(['sa', 'i', 'ili', 'od', 'bez', 'za', 'u', 'na', 'do', 'po', 'kod', 'hleba', 'hlebom', 'domaći', 'domaća', 'fit']);
+    const getWords = (str: string) => str.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "").split(/\s+/).filter(w => w.length >= 4 && !stopWords.has(w));
     const mealWords = getWords(mealTitle);
-    if (mealWords.length > 0) {
+    if (mealWords.length >= 2) {
       found = BASE_RECIPES.find(r => {
         const rWords = getWords(r.title);
         const common = rWords.filter(w => mealWords.includes(w));
@@ -356,16 +437,7 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
       if (found) return found;
     }
 
-    // 4. Single-word fallback
-    if (mealWords.length > 0) {
-      found = BASE_RECIPES.find(r => {
-        const rWords = getWords(r.title);
-        const common = rWords.filter(w => mealWords.includes(w));
-        return common.length >= 1;
-      });
-      if (found) return found;
-    }
-
+    // Do NOT fallback to single-word matching (e.g. "paprikom") to prevent unrelated recipe matches
     return undefined;
   };
 
@@ -379,6 +451,15 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
     const desc = meal.description || '';
     const ings = meal.ingredients || [];
     const steps: string[] = [];
+
+    // Special handler for Omlet
+    if (title.includes('omlet')) {
+      steps.push('Umutite jaja (i belanca) viljuškom u posudi sa prstohvatom kalijumove ili himalajske soli.');
+      steps.push('Očistite i iseckajte povrće (papriku, tikvice ili spanać), pa ga kratko prodinstajte ili ubacite u tiganj.');
+      steps.push('Sipajte umućena jaja preko povrća i pecite na teflonskom tiganju bez dodavanja ulja na umerenoj vatri sa obe strane dok ne porumeni.');
+      steps.push('Poslužite toplo uz pripremljene kriške integralnog hleba i svežu salatu.');
+      return steps;
+    }
 
     // Step 1: Prep
     if (title.includes('jaja') || title.includes('jajima') || ings.some(i => i.includes('jaje') || i.includes('belanac') || i.includes('jaja'))) {
@@ -452,14 +533,51 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
       }
     }
 
+    const daysWithMacros = days.map(day => {
+      const mDor = getMealMacros(day.meals?.dorucak, 'dorucak');
+      const mUzi = getMealMacros(day.meals?.uzina, 'uzina');
+      const mRuc = getMealMacros(day.meals?.rucak, 'rucak');
+      const mVec = getMealMacros(day.meals?.vecera, 'vecera');
+
+      const dailyProtein = (typeof day.dailyProtein === 'number' && day.dailyProtein > 0)
+        ? day.dailyProtein
+        : (mDor.protein + mUzi.protein + mRuc.protein + mVec.protein);
+
+      const dailyCarbs = (typeof day.dailyCarbs === 'number' && day.dailyCarbs > 0)
+        ? day.dailyCarbs
+        : (mDor.carbs + mUzi.carbs + mRuc.carbs + mVec.carbs);
+
+      const dailyFat = (typeof day.dailyFat === 'number' && day.dailyFat > 0)
+        ? day.dailyFat
+        : (mDor.fat + mUzi.fat + mRuc.fat + mVec.fat);
+
+      const dailyCalories = (typeof day.dailyCalories === 'number' && day.dailyCalories > 0)
+        ? day.dailyCalories
+        : ((day.meals?.dorucak?.calories || 0) + (day.meals?.uzina?.calories || 0) + (day.meals?.rucak?.calories || 0) + (day.meals?.vecera?.calories || 0) || 1300);
+
+      return {
+        ...day,
+        dailyCalories,
+        dailyProtein,
+        dailyCarbs,
+        dailyFat,
+        meals: {
+          dorucak: day.meals?.dorucak ? { ...day.meals.dorucak, protein: mDor.protein, carbs: mDor.carbs, fat: mDor.fat } : day.meals?.dorucak,
+          uzina: day.meals?.uzina ? { ...day.meals.uzina, protein: mUzi.protein, carbs: mUzi.carbs, fat: mUzi.fat } : day.meals?.uzina,
+          rucak: day.meals?.rucak ? { ...day.meals.rucak, protein: mRuc.protein, carbs: mRuc.carbs, fat: mRuc.fat } : day.meals?.rucak,
+          vecera: day.meals?.vecera ? { ...day.meals.vecera, protein: mVec.protein, carbs: mVec.carbs, fat: mVec.fat } : day.meals?.vecera,
+        }
+      };
+    });
+
     setMealPlan({
       goal: 'gubitak',
       dietType: 'sve',
-      days
+      days: daysWithMacros
     });
 
     // Keep stats synchronized with active day
-    const activeDay = days[selectedDayIdx] || days[0];
+    const activeDay = daysWithMacros[selectedDayIdx] || daysWithMacros[0];
     if (activeDay) {
       setStats(prev => ({
         ...prev,
@@ -843,13 +961,18 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
       <div className="bg-white border border-stone-100 rounded-3xl p-6 shadow-xs space-y-4">
         {activePlanId === 'official' ? (
           <div>
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-center flex-wrap gap-2">
               <span className="text-xs font-extrabold text-theme-primary bg-theme-accent-light px-3 py-1 rounded-full uppercase tracking-wider transition-all duration-500">
                 Zvanični Plan Ishrane — 12 Nedelja
               </span>
-              <button onClick={() => setShowCustomPlanManager(true)} className="flex items-center gap-2 bg-stone-100 hover:bg-stone-200 text-stone-700 px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs">
-                <FileText className="w-4 h-4" /> Moji Planovi
-              </button>
+              <div className="flex gap-2">
+                <button onClick={() => setShowMMRulesModal(true)} className="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs font-extrabold transition shadow-2xs">
+                  <BookOpen className="w-4 h-4 text-emerald-600" /> Pravila Ishrane & Vodič
+                </button>
+                <button onClick={() => setShowCustomPlanManager(true)} className="flex items-center gap-2 bg-stone-100 hover:bg-stone-200 text-stone-700 px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs">
+                  <FileText className="w-4 h-4" /> Moji Planovi
+                </button>
+              </div>
             </div>
             <h2 className="font-display font-extrabold text-2xl text-stone-950 mt-2">
               Započni svoj 12-nedeljni program
@@ -858,15 +981,43 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
               Izaberite bilo koju od 12 nedelja. Prve dve nedelje sadrže tačan meni iz vašeg programa ishrane, dok preostale nedelje prate iste hemijske zakone kombinovanja i ritma obroka.
             </p>
           </div>
+        ) : activePlanId === 'mm-14-weeks' ? (
+          <div>
+            <div className="flex justify-between items-center flex-wrap gap-2">
+              <span className="text-xs font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-300 px-3 py-1 rounded-full uppercase tracking-wider">
+                👦 MM 14-Nedeljni Program (Za Sina)
+              </span>
+              <div className="flex gap-2 flex-wrap">
+                <button onClick={() => setShowMMRulesModal(true)} className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition shadow-xs">
+                  <BookOpen className="w-4 h-4" /> 📋 Opšta Pravila, Ritam & Tabela
+                </button>
+                <button onClick={() => setActivePlanId('official')} className="bg-theme-accent-light hover:bg-theme-accent text-theme-primary px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                  Zvanični 12-nedeljni plan
+                </button>
+                <button onClick={() => setShowCustomPlanManager(true)} className="flex items-center gap-2 bg-stone-100 hover:bg-stone-200 text-stone-700 px-4 py-2 rounded-xl text-xs font-bold transition">
+                  <FileText className="w-4 h-4" /> Promeni Plan
+                </button>
+              </div>
+            </div>
+            <h2 className="font-display font-extrabold text-2xl text-stone-950 mt-2">
+              MM 14-Nedeljni Program Ishrane 👦
+            </h2>
+            <p className="text-stone-500 text-xs mt-1">
+              Kompletan program od 14 nedelja sa svim obrocima, receptima i detoks pravilima.
+            </p>
+          </div>
         ) : (() => {
           const activePlan = customPlans.find(p => p.id === activePlanId);
           return (
             <div>
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center flex-wrap gap-2">
                 <span className="text-xs font-extrabold text-amber-700 bg-amber-50 border border-amber-200/60 px-3 py-1 rounded-full uppercase tracking-wider">
                   Moj Prilagođeni Plan — {activePlan?.name || 'Prilagođeni plan'}
                 </span>
                 <div className="flex gap-2">
+                  <button onClick={() => setShowMMRulesModal(true)} className="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs font-extrabold transition shadow-2xs">
+                    <BookOpen className="w-4 h-4 text-emerald-600" /> Pravila Ishrane
+                  </button>
                   <button onClick={() => setActivePlanId('official')} className="bg-theme-accent-light hover:bg-theme-accent text-theme-primary px-3 py-1.5 rounded-xl text-xs font-bold transition">
                     Nazad na zvanični plan
                   </button>
@@ -2398,6 +2549,41 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                 </div>
               )}
 
+              {/* Kako dodatno unaprediti recept (AI Feature) */}
+              <div className="bg-theme-accent-light/60 border border-theme-accent-border/30 p-4 rounded-2xl space-y-3">
+                <div className="flex items-center justify-between border-b border-theme-accent-border/30 pb-2">
+                  <h5 className="font-display font-extrabold text-theme-primary text-xs uppercase tracking-wide flex items-center gap-1.5">
+                    <span>💡</span> Kako dodatno unaprediti recept?
+                  </h5>
+                  <button
+                    id="generate-modal-recipe-improvements-btn"
+                    onClick={handleGenerateModalImprovements}
+                    disabled={isGeneratingModalImprovements}
+                    className="text-[11px] text-theme-primary hover:text-theme-primary-hover font-bold flex items-center gap-1 cursor-pointer hover:underline disabled:opacity-50"
+                  >
+                    {isGeneratingModalImprovements ? 'Analiziranje...' : (selectedRecipeForModal.improvements && selectedRecipeForModal.improvements.length > 0 ? 'Osveži uz AI 🔄' : 'Generiši savete uz AI ✨')}
+                  </button>
+                </div>
+
+                {selectedRecipeForModal.improvements && selectedRecipeForModal.improvements.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {selectedRecipeForModal.improvements.map((imp, i) => (
+                      <div key={i} className="bg-white/90 p-2.5 rounded-xl border border-stone-200/60 flex items-start gap-2 shadow-2xs">
+                        <span className="text-theme-primary font-bold text-xs mt-0.5">✦</span>
+                        <p className="text-xs text-stone-600 leading-relaxed">{imp}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-2 space-y-2">
+                    <p className="text-xs text-stone-600 leading-relaxed">
+                      Kliknite na &quot;Generiši savete uz AI ✨&quot; iznad da vam naš AI nutricionista kreira 3 inovativna kulinarska saveta!
+                    </p>
+                  </div>
+                )}
+                {modalImprovementError && <p className="text-rose-600 text-[11px] font-medium">{modalImprovementError}</p>}
+              </div>
+
             </div>
 
             {/* Footer buttons */}
@@ -2666,6 +2852,13 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
           </div>
         </div>
       )}
+
+      {/* MM Program General Rules & Food Selection Modal */}
+      <MMProgramRulesModal 
+        isOpen={showMMRulesModal} 
+        onClose={() => setShowMMRulesModal(false)} 
+        language={language} 
+      />
 
     </div>
   );

@@ -115,17 +115,27 @@ export default function CustomPlanManager({
             ) : (
               customPlans.map(plan => {
                 const isActive = activePlanId === plan.id;
+                const isMMPlan = plan.id === 'mm-14-weeks';
                 return (
                   <div 
                     key={plan.id} 
                     className={`p-4 rounded-2xl border transition-all flex justify-between items-center ${
                       isActive 
                         ? 'border-emerald-500 bg-emerald-50/40 shadow-xs' 
+                        : isMMPlan
+                        ? 'border-emerald-200 bg-emerald-50/20 hover:bg-emerald-50/40'
                         : 'border-stone-200/60 bg-white hover:bg-stone-50'
                     }`}
                   >
                     <div>
-                      <h4 className="font-bold text-stone-900 text-sm">{plan.name}</h4>
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-bold text-stone-900 text-sm">{plan.name}</h4>
+                        {isMMPlan && (
+                          <span className="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                            Za sina (14 Nedelja)
+                          </span>
+                        )}
+                      </div>
                       <p className="text-stone-500 text-xs mt-0.5">
                         {plan.weeks.length} {plan.weeks.length === 1 ? 'nedelja' : plan.weeks.length < 5 ? 'nedelje' : 'nedelja'}
                       </p>
@@ -145,13 +155,15 @@ export default function CustomPlanManager({
                         </button>
                       )}
                       
-                      <button 
-                        onClick={() => deletePlan(plan.id)} 
-                        className="text-stone-400 hover:text-red-500 p-1.5 hover:bg-stone-100 rounded-xl transition"
-                        title="Obriši plan"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      {!isMMPlan && (
+                        <button 
+                          onClick={() => deletePlan(plan.id)} 
+                          className="text-stone-400 hover:text-red-500 p-1.5 hover:bg-stone-100 rounded-xl transition"
+                          title="Obriši plan"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );

@@ -70,13 +70,15 @@ const FOODS_LIST_EN = [
   'Fresh salad (cabbage, green lettuce)'
 ];
 
+import { MM_FOOD_TABLE } from './MMProgramRulesModal';
+
 interface NutritionGuideProps {
   language?: 'sr' | 'en';
 }
 
 export default function NutritionGuideView({ language = 'sr' }: NutritionGuideProps) {
   const isEn = language === 'en';
-  const [activeSubTab, setActiveSubTab] = useState<'opste' | 'makronutrijenti' | 'hidratacija' | 'ritam' | 'kombinacije' | 'put' | 'detektiv'>('opste');
+  const [activeSubTab, setActiveSubTab] = useState<'opste' | 'mm-pravila' | 'makronutrijenti' | 'hidratacija' | 'ritam' | 'kombinacije' | 'put' | 'detektiv'>('opste');
   const [selectedTravelMeal, setSelectedTravelMeal] = useState<'dorucak' | 'uzina' | 'rucak' | 'vecera' | 'nocna'>('dorucak');
   const [selectedFoodA, setSelectedFoodA] = useState(FOODS_LIST[0]);
   const [selectedFoodB, setSelectedFoodB] = useState(FOODS_LIST[1]);
@@ -186,6 +188,7 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
       <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-2">
         {[
           { id: 'opste', label: isEn ? 'General guidelines 📜' : 'Opšte preporuke 📜', icon: BookOpen },
+          { id: 'mm-pravila', label: isEn ? 'MM Program Rules 📋' : 'MM Pravila & Tabela 📋', icon: ShieldCheck },
           { id: 'makronutrijenti', label: isEn ? 'Macro Intake 📊' : 'Preporuka za Makroe 📊', icon: Zap },
           { id: 'hidratacija', label: isEn ? 'Hydration & Detox 💧' : 'Hidratacija & Detoks 💧', icon: Droplets },
           { id: 'ritam', label: isEn ? 'Meal rhythm ⏰' : 'Ritam obroka ⏰', icon: Flame },
@@ -349,6 +352,146 @@ export default function NutritionGuideView({ language = 'sr' }: NutritionGuidePr
                   </p>
                 )}
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MM PROGRAM PRAVILA & TABELA NAMIRNICA */}
+      {activeSubTab === 'mm-pravila' && (
+        <div className="space-y-6 animate-fade-in" id="guide-mm-pravila-content">
+          <div className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white p-6 md:p-8 rounded-[2rem] shadow-sm relative overflow-hidden">
+            <div className="relative z-10 space-y-2">
+              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300 bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-500/30">
+                MM 14-Nedeljni Program Ishrane
+              </span>
+              <h3 className="font-display font-extrabold text-2xl md:text-3xl text-white">
+                Opšta Pravila Ishrane, Ritam Obroka, Hidratacija & Tabela Namirnica
+              </h3>
+              <p className="text-emerald-100 text-xs md:text-sm leading-relaxed">
+                Zvanični skup pravila i preporuka za MM program ishrane: tajming obroka, hidratacija, detoksikacija, kontrola želje za slatkim i kompletne tabele dozvoljenih/zabranjenih namirnica.
+              </p>
+            </div>
+          </div>
+
+          {/* Section 1: Ritam i Tajming Obroka */}
+          <div className="bg-white border border-stone-100 p-6 rounded-3xl space-y-4 shadow-xs">
+            <h4 className="font-display font-extrabold text-lg text-stone-950 flex items-center gap-2">
+              <span className="text-emerald-600">⏰</span> 1. Ritam i Tajming Obroka
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div className="bg-stone-50 p-4 rounded-2xl space-y-1">
+                <span className="font-extrabold text-stone-900 text-sm">🌅 Doručak</span>
+                <p className="text-stone-600 leading-relaxed">Najkasnije 1 hour nakon buđenja.</p>
+              </div>
+              <div className="bg-stone-50 p-4 rounded-2xl space-y-1">
+                <span className="font-extrabold text-stone-900 text-sm">⏱️ Razmak između obroka</span>
+                <p className="text-stone-600 leading-relaxed">Svaki sledeći obrok konzumirati na 3.5 do 4 sata od završenog prethodnog obroka.</p>
+              </div>
+              <div className="bg-stone-50 p-4 rounded-2xl space-y-1">
+                <span className="font-extrabold text-stone-900 text-sm">🌙 Pre spavanja</span>
+                <p className="text-stone-600 leading-relaxed">Nije dozvoljeno jelo najmanje 2 sata pre spavanja.</p>
+              </div>
+              <div className="bg-stone-50 p-4 rounded-2xl space-y-1">
+                <span className="font-extrabold text-stone-900 text-sm">🔄 Druga smena</span>
+                <p className="text-stone-600 leading-relaxed">Dozvoljeno rotirati užinu i ručak (Ritam: Doručak – Ručak – Užina – Večera).</p>
+              </div>
+            </div>
+
+            <div className="bg-amber-50 border border-amber-200/80 p-4 rounded-2xl space-y-1.5 text-xs text-amber-950">
+              <span className="font-bold flex items-center gap-1.5 text-sm"><span>🌌</span> Noćna užina (opciono):</span>
+              <p className="leading-relaxed">
+                Ako ostajete duže budni ili osetite glad (na 3.5–4h od večere), možete pojesti: pola porcije ručka (ako je bilo nemasno meso/riba), 3 kuvana belanca, 200–300ml jogurta ili 200–250g kiselog mleka (uz obaveznu svežu salatu).
+              </p>
+            </div>
+
+            <p className="text-xs text-stone-500 italic">
+              * Veličina porcije: Ako je porcija obimna, jedite koliko možete – niste u obavezi da pojedete sve napisane količine.
+            </p>
+          </div>
+
+          {/* Section 2: Hidratacija i Dnevni Detoks */}
+          <div className="bg-white border border-stone-100 p-6 rounded-3xl space-y-4 shadow-xs">
+            <h4 className="font-display font-extrabold text-lg text-stone-950 flex items-center gap-2">
+              <span className="text-blue-600">💧</span> 2. Hidratacija i Dnevni Detoks (Ukupno 2.5l tečnosti dnevno)
+            </h4>
+            <p className="text-xs text-stone-600">Tečnost se uvek pije gutljaj po gutljaj (bez naglog nalivanja):</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div className="bg-blue-50/50 border border-blue-100 p-4 rounded-2xl space-y-1">
+                <span className="font-bold text-blue-950 text-sm">🍵 Jutarnji detoks</span>
+                <p className="text-stone-600 leading-relaxed">Svako jutro započeti sa 200ml čaja od nane/majčine dušice ili vode sa sokom od pomorandže + Vitamin C u prahu (Ivančić i sinovi, za decu).</p>
+              </div>
+              <div className="bg-blue-50/50 border border-blue-100 p-4 rounded-2xl space-y-1">
+                <span className="font-bold text-blue-950 text-sm">💧 Obična voda (0.8l)</span>
+                <p className="text-stone-600 leading-relaxed">Isključivo negazirana. Gazirana voda i gazirani sokovi su strogo zabranjeni.</p>
+              </div>
+              <div className="bg-blue-50/50 border border-blue-100 p-4 rounded-2xl space-y-1">
+                <span className="font-bold text-blue-950 text-sm">🌿 Biljni čajevi (0.8l)</span>
+                <p className="text-stone-600 leading-relaxed">Tokom celog dana, bez zaslađivanja (nana, kamilica, kopriva, majčina dušica, neven, šipak, malina, svež koren đumbira).</p>
+              </div>
+              <div className="bg-blue-50/50 border border-blue-100 p-4 rounded-2xl space-y-1">
+                <span className="font-bold text-blue-950 text-sm">🍊 Sveže ceđeni sokovi (0.8l)</span>
+                <p className="text-stone-600 leading-relaxed">Limun ili pomorandža (jedna voćka razblažena sa 0.8–1l vode, bez mešanja više vrsta voća/povrća). Piti najkasnije do 20:00h. Industrijski sokovi zabranjeni.</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 3: Kontrola želje za slatkišima */}
+          <div className="bg-white border border-stone-100 p-6 rounded-3xl space-y-4 shadow-xs">
+            <h4 className="font-display font-extrabold text-lg text-stone-950 flex items-center gap-2">
+              <span className="text-rose-600">🍫</span> 3. Kontrola Želje za Slatkišima i Pad Energije
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div className="bg-rose-50/40 border border-rose-100 p-4 rounded-2xl space-y-1">
+                <span className="font-bold text-rose-950 text-sm">☕ Prva opcija</span>
+                <p className="text-stone-600 leading-relaxed">Čaj sa cimetom ili ceđena pomorandža sa cimetom (do 20:00h).</p>
+              </div>
+              <div className="bg-rose-50/40 border border-rose-100 p-4 rounded-2xl space-y-1">
+                <span className="font-bold text-rose-950 text-sm">🥤 Druga opcija</span>
+                <p className="text-stone-600 leading-relaxed">Biofar kids šumeća tableta.</p>
+              </div>
+            </div>
+            <div className="bg-stone-50 border border-stone-200/80 p-4 rounded-2xl space-y-1.5 text-xs text-stone-700">
+              <span className="font-bold text-stone-900 text-sm">🍫 Dozvoljeni slatkiši & Pravilo konzumacije:</span>
+              <p className="leading-relaxed">
+                Džem za dijabetičare (1 kašika) ili crna čokolada (75–99% kakaoa). Maksimalno 3–5 kockica, najviše 3 puta nedeljno (nikada dva dana za redom). Uvek uzimati naizmenično sa flašicom vode od 0.5l (kockica čokolade, pa gutljaji vode).
+              </p>
+            </div>
+          </div>
+
+          {/* Section 4: Tabela Namirnica */}
+          <div className="bg-white border border-stone-100 p-6 rounded-3xl space-y-4 shadow-xs">
+            <h4 className="font-display font-extrabold text-lg text-stone-950 flex items-center gap-2">
+              <span className="text-amber-600">🥗</span> 4. Preporuke za Izbor i Pripremu Namirnica (Tabela)
+            </h4>
+            <div className="space-y-4 text-xs">
+              {MM_FOOD_TABLE.map((row, idx) => (
+                <div key={idx} className="border border-stone-200 rounded-2xl p-4 space-y-2 hover:border-emerald-300 transition">
+                  <h5 className="font-extrabold text-stone-900 text-sm bg-stone-100 px-3 py-1 rounded-lg inline-block">
+                    {row.category}
+                  </h5>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                    <div className="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200/60">
+                      <span className="font-bold text-emerald-900 block mb-1">✅ Preporučeno i dozvoljeno</span>
+                      <p className="text-stone-700 leading-relaxed">{row.allowed}</p>
+                    </div>
+                    <div className="bg-rose-50/70 p-3 rounded-xl border border-rose-200/60">
+                      <span className="font-bold text-rose-900 block mb-1">❌ Zabranjeno / Izbegavati</span>
+                      <p className="text-stone-700 leading-relaxed">{row.forbidden}</p>
+                    </div>
+                    <div className="bg-amber-50/70 p-3 rounded-xl border border-amber-200/60">
+                      <span className="font-bold text-amber-950 block mb-1">💡 Smernice za pripremu</span>
+                      <p className="text-stone-700 leading-relaxed">{row.guidelines}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-xs text-emerald-950 space-y-1">
+              <span className="font-bold text-sm">📌 Dodatni organizacioni savet:</span>
+              <p className="leading-relaxed">
+                Radi lakše realizacije i doslednosti, sve obroke i dresinge pripremite dan unapred. Izmene, samoinicijativna rotiranja obroka ili dodavanje nepredviđenih sastojaka nisu dozvoljeni.
+              </p>
             </div>
           </div>
         </div>

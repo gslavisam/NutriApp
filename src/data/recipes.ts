@@ -12,6 +12,7 @@ import { JUICE_RECIPES } from './juice_recipes';
 import { PORRIDGE_RECIPES } from './porridge_recipes';
 import { SALAD_RECIPES } from './salad_recipes';
 import { SWEETS_RECIPES } from './sweets_recipes';
+import { MM_RECIPES_ENRICHED } from './mm_recipes';
 import { getBestImageForRecipe } from '../utils/imageMatcher';
 
 const KASE_IMAGES = [
@@ -23,6 +24,11 @@ const KASE_IMAGES = [
 ];
 
 const RAW_BASE_RECIPES: Recipe[] = [
+  // ==========================================
+  // MM Program Recepti (Za sina)
+  // ==========================================
+  ...MM_RECIPES_ENRICHED,
+
   // ==========================================
   // Slatkiši (Healthy Sweets) - 32 Recipes
   // ==========================================

@@ -5,12 +5,18 @@ export type RecipeCategory =
   | 'riba'
   | 'jela-bez-mesa'
   | 'testo'
+  | 'testa'
   | 'sendviči'
+  | 'sendvici'
   | 'paštete-i-namazi'
+  | 'namazi'
   | 'sokovi-i-smoothie'
+  | 'sokovi'
   | 'kaše'
   | 'salate'
   | 'slatkiši'
+  | 'jela-sa-mesom'
+  | 'vegetarijanska-jela'
   | 'moji-recepti';
 
 export interface Recipe {
@@ -29,6 +35,7 @@ export interface Recipe {
   instructionsEn?: string[];
   imageUrl: string;
   difficulty: 'Lako' | 'Srednje' | 'Napredno';
+  tags?: string[];
   funFact?: string; // a fun trivia about the ingredients or recipe (Serbian)
   funFactEn?: string; // a fun trivia about the ingredients or recipe (English)
   subcategory?: string; // subcategory of cooked meals or other recipes
@@ -58,10 +65,10 @@ export interface DayPlan {
     uzina: MealItem;
   };
   dailyCalories: number;
-  dailyProtein: number;
-  dailyCarbs: number;
-  dailyFat: number;
-  wellnessTip: string;
+  dailyProtein?: number;
+  dailyCarbs?: number;
+  dailyFat?: number;
+  wellnessTip?: string;
 }
 
 export interface MealPlan {

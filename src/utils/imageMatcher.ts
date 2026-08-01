@@ -613,7 +613,7 @@ export const getBestImageForRecipe = (
   }
 
   // Infallible Fallback Map
-  const fallbackImages: Record<RecipeCategory, string> = {
+  const fallbackImages: Partial<Record<RecipeCategory, string>> = {
     'supe-i-čorbe': 'https://images.unsplash.com/photo-1547592165-e1d17f576555?auto=format&fit=crop&w=600&q=80',
     'kuvana-jela': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
     'meso': 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=600&q=80',
