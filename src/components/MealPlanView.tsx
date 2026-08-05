@@ -409,27 +409,66 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
     }
   };
 
+  // Known Dish Types to prevent matching unrelated categories (e.g. omlet with ražnjići, salata with pasulj)
+  const DISH_TYPES = [
+    'omlet', 'musaka', 'salata', 'sendvič', 'hleb', 'potaž', 'supa', 'čorba',
+    'rižoto', 'pilav', 'pljeskavice', 'pljeskavica', 'ćufte', 'gulaš', 'paprikaš',
+    'pita', 'proja', 'burek', 'mafin', 'mafini', 'palačinke', 'palačinka',
+    'kaša', 'pahuljice', 'ovsene', 'smoothie', 'smuti', 'orada', 'brancin', 'pastrmka',
+    'losos', 'riba', 'pašteta', 'namaz', 'puding', 'sarma', 'sarmice', 'đuveč',
+    'sataraš', 'bećarac', 'mućkalica', 'ražnjići', 'cezar', 'palenta', 'pasulj',
+    'boranija', 'grašak', 'sočivo', 'spanać', 'kupus', 'brokoli', 'karfiol',
+    'bundeva', 'cvekla', 'nutela', 'humus'
+  ];
+
+  const getDishType = (title: string): string | null => {
+    const t = title.toLowerCase();
+    for (const dt of DISH_TYPES) {
+      if (t.includes(dt)) return dt;
+    }
+    return null;
+  };
+
   // Smart Recipe Matcher
   const findMatchingRecipe = (mealTitle: string): Recipe | undefined => {
     const cleanTitle = mealTitle.toLowerCase().trim();
-    
+    const mealDishType = getDishType(cleanTitle);
+
     // 1. Try exact match
     let found = BASE_RECIPES.find(r => r.title.toLowerCase().trim() === cleanTitle);
     if (found) return found;
 
-    // 2. Try substring match where recipe title is inside meal title or vice versa (for meaningful titles >= 5 chars)
+    // 2. Try substring match where recipe title is inside meal title or vice versa (must respect dish type)
     found = BASE_RECIPES.find(r => {
       const rTitle = r.title.toLowerCase().trim();
+      const recipeDishType = getDishType(rTitle);
+      if (mealDishType && recipeDishType && mealDishType !== recipeDishType) {
+        return false;
+      }
       return (cleanTitle.length >= 5 && rTitle.length >= 5) && (cleanTitle.includes(rTitle) || rTitle.includes(cleanTitle));
     });
     if (found) return found;
 
-    // 3. Try fuzzy match based on common words (at least 2 words of length >= 4 match)
-    const stopWords = new Set(['sa', 'i', 'ili', 'od', 'bez', 'za', 'u', 'na', 'do', 'po', 'kod', 'hleba', 'hlebom', 'domaći', 'domaća', 'fit']);
+    // 3. Try fuzzy match based on common words (at least 2 words match & dish types compatible)
+    const stopWords = new Set([
+      'sa', 'i', 'ili', 'od', 'bez', 'za', 'u', 'na', 'do', 'po', 'kod', 'hleba', 'hlebom',
+      'domaći', 'domaća', 'fit', 'svež', 'sveže', 'lagana', 'lagani', 'bogata', 'bogati',
+      'mesom', 'meso', 'povrćem', 'povrće', 'sirom', 'sir', 'piletinom', 'piletina',
+      'pileće', 'ćureće', 'junetinom', 'teletinom', 'kiselim', 'mlekom', 'jogurtom', 'kefirom',
+      'sosu', 'sos', 'dresingom', 'dresing', 'hladnim', 'toplim', 'barenim', 'bareni',
+      'grilovano', 'grilovani', 'grilovanim', 'pečenim', 'pečeni', 'pečena', 'zapečeni',
+      'zapečena', 'kuvani', 'kuvana', 'kuvano', 'seckani', 'seckanom'
+    ]);
+
     const getWords = (str: string) => str.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "").split(/\s+/).filter(w => w.length >= 4 && !stopWords.has(w));
     const mealWords = getWords(mealTitle);
     if (mealWords.length >= 2) {
       found = BASE_RECIPES.find(r => {
+        const rTitle = r.title.toLowerCase().trim();
+        const recipeDishType = getDishType(rTitle);
+        if (mealDishType && recipeDishType && mealDishType !== recipeDishType) {
+          return false;
+        }
         const rWords = getWords(r.title);
         const common = rWords.filter(w => mealWords.includes(w));
         return common.length >= 2;
@@ -439,6 +478,71 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
 
     // Do NOT fallback to single-word matching (e.g. "paprikom") to prevent unrelated recipe matches
     return undefined;
+  };
+
+  // Dynamic Fun Fact & Recipe Improvements Generator for meals
+  const getMealFunFactAndImprovements = (title: string, ingredients: string[]) => {
+    const titleLower = title.toLowerCase();
+
+    let funFact = 'Obrok je sastavljen u skladu sa dijetetskim pravilima zdrave ishrane za optimalnu energiju, sitost i regulaciju metabolizma.';
+    let improvements = [
+      'Dodajte prstohvat svežih aromatičnih biljaka (peršun, bosiljak ili origano) za puniji ukus i antioksidanse.',
+      'Nakapajte nekoliko kapi sveže ceđenog limuna pre serviranja kako biste poboljšali apsorpciju gvožđa i minerala.',
+      'Zamenite kuhinjsku so kalijumovom ili himalajskom solju radi očuvanja balansa tečnosti u organizmu.'
+    ];
+
+    if (titleLower.includes('omlet') || titleLower.includes('jaja') || titleLower.includes('jajima')) {
+      funFact = 'Jaja su kompletan izvor esencijalnih aminokiselina i holina koji podržava zdravlje mozga i jetre.';
+      improvements = [
+        'Za kremastiju teksturu omleta bez dodavanja ulja, umutite jaja sa kašikom mineralne vode.',
+        'Dodajte seckani spanać ili papriku u jaja za bogatu dozu biljnih vlakana i vitamina C.',
+        'Pecite na suvom teflonskom tiganju na umerenoj temperaturi kako se belančevine ne bi prepekle.'
+      ];
+    } else if (titleLower.includes('hleb') || titleLower.includes('sendvič') || titleLower.includes('pita') || titleLower.includes('proja') || titleLower.includes('mafin')) {
+      funFact = 'Priprema pečenih obroka bez industrijskog kvasca sprečava nepoželjnu fermentaciju u crevu i nadutost.';
+      improvements = [
+        'Nasecite hleb na tanje kriške i lagano tostirajte radi lakšeg varenja i hrskave teksture.',
+        'Dodajte kašičicu mlevenog lana ili chia semenki u namaz za bogatstvo omega-3 masnih kiselina.',
+        'Sveža šargarepa ili krastavac naseckan uz sendvič daje savršen hrskavi kontrast i osveženje.'
+      ];
+    } else if (titleLower.includes('piletin') || titleLower.includes('ćureti') || titleLower.includes('meso') || titleLower.includes('junet') || titleLower.includes('telet')) {
+      funFact = 'Nemasno belo meso pruža čiste proteine visoke biološke vrednosti neophodne za obnovu tkiva i mišićnu masu.';
+      improvements = [
+        'Marinirajte meso u soku od limuna i ruzmarinu 20 minuta pre pečenja radi sočnosti i lakšeg varenja.',
+        'Za grilovanje uvek koristite teflonski tiganj ili papir za pečenje bez kapi rafinisanog ulja.',
+        'Prilikom serviranja pospite pečenim susamom za finu orašastu notu i dodatni kalcijum.'
+      ];
+    } else if (titleLower.includes('riba') || titleLower.includes('orada') || titleLower.includes('brancin') || titleLower.includes('pastrmka') || titleLower.includes('losos') || titleLower.includes('tuna')) {
+      funFact = 'Riba je izvanredan izvor omega-3 masnih kiselina i joda koji podržavaju zdravlje srca i štitaste žlezde.';
+      improvements = [
+        'Pre pečenja ribu pospite ruzmarinom i belim lukom u prahu za mediteransku aromu.',
+        'Servirajte uz bareni brokoli ili blitvu preliveno kašičicom hladno ceđenog maslinovog ulja.',
+        'Nakon pečenja nakapajte svež limunov sok radi svežine i bolje apsorpcije hranljivih materija.'
+      ];
+    } else if (titleLower.includes('salata')) {
+      funFact = 'Sveža salata obiluje hlorofilom, enzimima i dijetetskim vlaknima koji podstiču prirodnu detoksikaciju.';
+      improvements = [
+        'Za prirodni dresing pomešajte limunov sok, malo jabukovog sirćeta i prstohvat origana.',
+        'Ubacite šaku prepečenih suncokretovih semenki za bogatstvo vitamina E i sjajnu hrskavost.',
+        'Dodajte kockice nemasnog sira ili kuvano belance za kompletan proteinski obrok.'
+      ];
+    } else if (titleLower.includes('potaž') || titleLower.includes('supa') || titleLower.includes('čorba')) {
+      funFact = 'Topli potaži od povrća hidriraju organizam i umiruju sluzokožu želuca dok pružaju bogatstvo minerala.';
+      improvements = [
+        'Zgusnite potaž izblendiranom kuvanom šargarepom ili bundevom umesto pšenične zaprške.',
+        'Dodajte prstohvat muskatnog oraščića ili kurkume za prijatnu toplinu i protivupalno dejstvo.',
+        'Na samom kraju umešajte kašičicu nemasnog kiselog mleka ili kefira radi kremastog ukusa.'
+      ];
+    } else if (titleLower.includes('smoothie') || titleLower.includes('smuti') || titleLower.includes('kaša') || titleLower.includes('pahuljice') || titleLower.includes('ovsen')) {
+      funFact = 'Ovsena vlakna (beta-glukan) usporavaju apsorpciju šećera i održavaju stabilnu energiju tokom celog jutra.';
+      improvements = [
+        'Ubacite kašičicu sirovog kakao praha ili cejlonskog cimeta za antioksidativnu zaštitu.',
+        'Potopite ovsene pahuljice u toplu vodu ili biljno mleko 10 minuta pre konzumiranja radi lakšeg varenja.',
+        'Preko pospite naseckane sirove bademe ili lešnike za zdrave masti i hrskavost.'
+      ];
+    }
+
+    return { funFact, improvements };
   };
 
   // Get instructions (either from match or dynamically generated)
@@ -1370,9 +1474,19 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                           {expandedMeal === mealId && (() => {
                             const matchingRecipe = findMatchingRecipe(meal.title);
                             const instructions = getMealInstructions(meal, matchingRecipe);
+                            const { funFact, improvements } = getMealFunFactAndImprovements(meal.title, meal.ingredients);
+                            const imgUrl = matchingRecipe?.imageUrl || getBestImageForRecipe(
+                              meal.title,
+                              key === 'uzina' ? 'slatkiši' : key === 'dorucak' ? 'kaše' : key === 'vecera' ? 'salate' : 'kuvana-jela',
+                              meal.ingredients
+                            );
                             
                             // Construct virtual recipe so we can open ANY meal in the full recipe modal!
-                            const virtualRecipe: Recipe = matchingRecipe || {
+                            const virtualRecipe: Recipe = matchingRecipe ? {
+                              ...matchingRecipe,
+                              funFact: matchingRecipe.funFact || funFact,
+                              improvements: matchingRecipe.improvements && matchingRecipe.improvements.length > 0 ? matchingRecipe.improvements : improvements
+                            } : {
                               id: `temp-${mealId}`,
                               title: meal.title,
                               category: key === 'uzina' ? 'slatkiši' : 'kuvana-jela',
@@ -1383,13 +1497,10 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                               fat: key === 'dorucak' ? 10 : key === 'rucak' ? 12 : key === 'vecera' ? 8 : 4,
                               ingredients: meal.ingredients,
                               instructions: instructions,
-                              imageUrl: getBestImageForRecipe(
-                                meal.title,
-                                key === 'uzina' ? 'slatkiši' : key === 'dorucak' ? 'kaše' : key === 'vecera' ? 'salate' : 'kuvana-jela',
-                                meal.ingredients
-                              ),
+                              imageUrl: imgUrl,
                               difficulty: 'Lako',
-                              funFact: 'Ovaj obrok je pažljivo sastavljen u skladu sa hemijskim pravilima ishrane za optimalno zdravlje i sitost.'
+                              funFact: funFact,
+                              improvements: improvements
                             };
 
                             return (
@@ -1467,8 +1578,13 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                             <div 
                               className="w-16 h-16 md:w-20 md:h-20 rounded-2xl overflow-hidden shrink-0 border border-stone-100 shadow-xs cursor-pointer group hover:border-theme-primary/50 transition-all duration-300"
                               onClick={() => {
+                                const { funFact, improvements } = getMealFunFactAndImprovements(meal.title, meal.ingredients);
                                 if (matchingRecipe) {
-                                  setSelectedRecipeForModal(matchingRecipe);
+                                  setSelectedRecipeForModal({
+                                    ...matchingRecipe,
+                                    funFact: matchingRecipe.funFact || funFact,
+                                    improvements: matchingRecipe.improvements && matchingRecipe.improvements.length > 0 ? matchingRecipe.improvements : improvements
+                                  });
                                 } else {
                                   const instructions = getMealInstructions(meal, null);
                                   const virtualRecipe: Recipe = {
@@ -1484,7 +1600,8 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
                                     instructions: instructions,
                                     imageUrl: imgUrl,
                                     difficulty: 'Lako',
-                                    funFact: 'Ovaj obrok je pažljivo sastavljen u skladu sa hemijskim pravilima ishrane za optimalno zdravlje i sitost.'
+                                    funFact: funFact,
+                                    improvements: improvements
                                   };
                                   setSelectedRecipeForModal(virtualRecipe);
                                 }
