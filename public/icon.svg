@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D5047" />
+      <stop offset="100%" stop-color="#1E3932" />
+    </linearGradient>
+    <linearGradient id="limeGrad" x1="160" y1="120" x2="360" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DDF27C" />
+      <stop offset="100%" stop-color="#C9E265" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <!-- Fresh Leaf -->
+  <path d="M256 108C256 108 326 142 326 210C326 246 295 272 256 272C217 272 186 246 186 210C186 142 256 108 256 108Z" fill="url(#limeGrad)" />
+  <path d="M256 138V264" stroke="#1E3932" stroke-width="10" stroke-linecap="round" />
+  <path d="M256 190L292 164" stroke="#1E3932" stroke-width="8" stroke-linecap="round" />
+  <path d="M256 218L220 192" stroke="#1E3932" stroke-width="8" stroke-linecap="round" />
+  <!-- Healthy Bowl -->
+  <path d="M124 276H388C388 350 329 406 256 406C183 406 124 350 124 276Z" fill="#FFFFFF" />
+  <path d="M160 300H352" stroke="#C9E265" stroke-width="14" stroke-linecap="round" opacity="0.9" />
+</svg>

@@ -118,7 +118,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
   };
 
   return (
-    <div className="max-w-4xl mx-auto flex flex-col h-[calc(100vh-240px)] min-h-[500px] bg-white rounded-3xl border border-stone-200/60 shadow-xl overflow-hidden" id="smart-chat-panel">
+    <div className="max-w-4xl mx-auto flex flex-col h-[calc(100dvh-220px)] min-h-[420px] sm:h-[calc(100dvh-240px)] sm:min-h-[500px] bg-white rounded-3xl border border-stone-200/60 shadow-xl overflow-hidden" id="smart-chat-panel">
       {/* Chat Header */}
       <div className="bg-theme-primary text-theme-accent p-4 md:p-6 flex items-center justify-between border-b border-stone-200/10">
         <div className="flex items-center gap-3">

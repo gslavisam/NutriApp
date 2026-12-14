@@ -10,6 +10,8 @@ import FridgeDetective from './components/FridgeDetective';
 import ShoppingListView from './components/ShoppingListView';
 import SmartChat from './components/SmartChat';
 import IntegrationsView from './components/IntegrationsView';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { Sparkles, Utensils, Search, Calendar, Apple, ClipboardList, BookOpen, ChefHat, Activity, Plus, Minus, ShoppingBag, Check, MessageSquare, Calculator, Globe } from 'lucide-react';
 import { convertToStandardPackage } from './utils/shoppingUtils';
 import { getBestImageForRecipe, setAvailableLocalImages } from './utils/imageMatcher';
@@ -414,14 +416,14 @@ export default function App() {
   const veceraRecipes = filteredRecipes.filter(r => getMealTypeForCategory(r.category) === 'vecera').slice(0, 3);
 
   return (
-    <div className={`min-h-screen flex flex-col theme-${currentTheme} bg-theme-bg text-theme-text transition-colors duration-500 selection:bg-theme-accent/20 selection:text-theme-primary`}>
+    <div className={`min-h-screen flex flex-col overflow-x-clip pb-[env(safe-area-inset-bottom)] theme-${currentTheme} bg-theme-bg text-theme-text transition-colors duration-500 selection:bg-theme-accent/20 selection:text-theme-primary`}>
       
       {/* Decorative Top Bar */}
       <div className={`bg-gradient-to-r ${tc.gradientBar} h-2 w-full transition-all duration-500`}></div>
 
       {/* Main Header */}
-      <header className="bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-stone-100/80 transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row items-center justify-between gap-4">
+      <header className="bg-white/85 backdrop-blur-md sticky top-0 z-40 border-b border-stone-100/80 transition-all">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-4 flex flex-col lg:flex-row items-center justify-between gap-2.5 sm:gap-4">
           
           {/* Logo & Slogan */}
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('baza')} id="app-logo">
@@ -439,135 +441,138 @@ export default function App() {
           </div>
 
           {/* Navigation & Theme Switcher Wrapper */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+          <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3 w-full lg:w-auto min-w-0">
             {/* Navigation Bar */}
-            <nav className="flex items-center bg-stone-100/80 p-1.5 rounded-2xl border border-stone-200/50 w-full sm:w-auto overflow-x-auto">
+            <nav className="flex items-center gap-1 bg-stone-100/80 p-1.5 rounded-2xl border border-stone-200/50 w-full sm:w-auto overflow-x-auto scrollbar-none">
               <button
                 id="nav-tab-baza"
                 onClick={() => setActiveTab('baza')}
-                className={`flex-1 sm:flex-initial py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                   activeTab === 'baza' 
                     ? tc.navActive 
                     : 'text-stone-500 hover:text-stone-800'
                 }`}
               >
-                <BookOpen className="w-3.5 h-3.5" />
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 {language === 'en' ? 'Recipes' : 'Recepti'}
               </button>
               <button
                 id="nav-tab-smernice"
                 onClick={() => setActiveTab('smernice')}
-                className={`flex-1 sm:flex-initial py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                   activeTab === 'smernice' 
                     ? tc.navActive 
                     : 'text-stone-500 hover:text-stone-800'
                 }`}
               >
-                <Activity className="w-3.5 h-3.5" />
+                <Activity className="w-3.5 h-3.5 shrink-0" />
                 {language === 'en' ? 'Nutri Guide' : 'Nutri Vodič'}
               </button>
               <button
                 id="nav-tab-planer"
                 onClick={() => setActiveTab('planer')}
-                className={`flex-1 sm:flex-initial py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                   activeTab === 'planer' 
                     ? tc.navActive 
                     : 'text-stone-500 hover:text-stone-800'
                 }`}
               >
-                <Calendar className="w-3.5 h-3.5" />
+                <Calendar className="w-3.5 h-3.5 shrink-0" />
                 {language === 'en' ? 'Meal Plan' : 'Planer obroka'}
               </button>
               <button
                 id="nav-tab-detektiv"
                 onClick={() => setActiveTab('detektiv')}
-                className={`flex-1 sm:flex-initial py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                   activeTab === 'detektiv' 
                     ? tc.navActive 
                     : 'text-stone-500 hover:text-stone-800'
                 }`}
               >
-                <Calculator className="w-3.5 h-3.5" />
+                <Calculator className="w-3.5 h-3.5 shrink-0" />
                 {language === 'en' ? 'Fridge Detective' : 'Reverzni kalkulator'}
               </button>
               <button
                 id="nav-tab-chat"
                 onClick={() => setActiveTab('chat')}
-                className={`flex-1 sm:flex-initial py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                   activeTab === 'chat' 
                     ? tc.navActive 
                     : 'text-stone-500 hover:text-stone-800'
                 }`}
               >
-                <MessageSquare className="w-3.5 h-3.5" />
+                <MessageSquare className="w-3.5 h-3.5 shrink-0" />
                 {language === 'en' ? 'Nutri Chat' : 'Nutri Chat'}
               </button>
               <button
                 id="nav-tab-integracije"
                 onClick={() => setActiveTab('integracije')}
-                className={`flex-1 sm:flex-initial py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                   activeTab === 'integracije' 
                     ? tc.navActive 
                     : 'text-stone-500 hover:text-stone-800'
                 }`}
               >
-                <Globe className="w-3.5 h-3.5" />
+                <Globe className="w-3.5 h-3.5 shrink-0" />
                 {language === 'en' ? 'Integrations' : 'Integracije'}
               </button>
               <button
                 id="nav-tab-shopping"
                 onClick={() => setActiveTab('shopping')}
-                className={`flex-1 sm:flex-initial py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 relative ${
+                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                   activeTab === 'shopping' 
                     ? tc.navActive 
                     : 'text-stone-500 hover:text-stone-800'
                 }`}
               >
-                <ClipboardList className="w-3.5 h-3.5" />
+                <ClipboardList className="w-3.5 h-3.5 shrink-0" />
                 {language === 'en' ? 'Shopping List' : 'Šoping lista'}
                 {shoppingItems.length > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center animate-pulse">
+                  <span className="ml-0.5 bg-rose-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">
                     {shoppingItems.length}
                   </span>
                 )}
               </button>
             </nav>
 
-            {/* Design Style Selector */}
-            <div className="flex items-center gap-1 bg-stone-100/80 p-1 rounded-2xl border border-stone-200/50 w-full sm:w-auto justify-center">
-              <button
-                onClick={() => handleThemeChange('svezina')}
-                title={language === 'en' ? '🌿 Natural Freshness' : '🌿 Prirodna Svežina'}
-                className={`flex-1 sm:flex-initial px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${
-                  currentTheme === 'svezina' 
-                    ? 'bg-white text-[#1E3932] shadow-sm' 
-                    : 'text-stone-500 hover:text-stone-800'
-                }`}
-              >
-                🌿 <span className="sm:hidden md:inline">{language === 'en' ? 'Freshness' : 'Svežina'}</span>
-              </button>
-              <button
-                onClick={() => handleThemeChange('mediteran')}
-                title={language === 'en' ? '🌅 Sunny Mediterranean' : '🌅 Sunčani Mediteran'}
-                className={`flex-1 sm:flex-initial px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${
-                  currentTheme === 'mediteran' 
-                    ? 'bg-white text-[#9A3412] shadow-sm' 
-                    : 'text-stone-500 hover:text-stone-800'
-                }`}
-              >
-                🌅 <span className="sm:hidden md:inline">{language === 'en' ? 'Mediterranean' : 'Mediteran'}</span>
-              </button>
-              <button
-                onClick={() => handleThemeChange('nordic')}
-                title={language === 'en' ? '🖤 Nordic Minimal' : '🖤 Nordijski Minimal'}
-                className={`flex-1 sm:flex-initial px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${
-                  currentTheme === 'nordic' 
-                    ? 'bg-white text-[#0F172A] shadow-sm' 
-                    : 'text-stone-500 hover:text-stone-800'
-                }`}
-              >
-                🖤 <span className="sm:hidden md:inline">{language === 'en' ? 'Nordic' : 'Nordik'}</span>
-              </button>
+            {/* Design Style Selector & PWA Install */}
+            <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
+              <div className="flex items-center gap-1 bg-stone-100/80 p-1 rounded-2xl border border-stone-200/50 flex-1 sm:flex-initial justify-center">
+                <button
+                  onClick={() => handleThemeChange('svezina')}
+                  title={language === 'en' ? '🌿 Natural Freshness' : '🌿 Prirodna Svežina'}
+                  className={`flex-1 sm:flex-initial px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${
+                    currentTheme === 'svezina' 
+                      ? 'bg-white text-[#1E3932] shadow-sm' 
+                      : 'text-stone-500 hover:text-stone-800'
+                  }`}
+                >
+                  🌿 <span className="sm:hidden md:inline">{language === 'en' ? 'Freshness' : 'Svežina'}</span>
+                </button>
+                <button
+                  onClick={() => handleThemeChange('mediteran')}
+                  title={language === 'en' ? '🌅 Sunny Mediterranean' : '🌅 Sunčani Mediteran'}
+                  className={`flex-1 sm:flex-initial px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${
+                    currentTheme === 'mediteran' 
+                      ? 'bg-white text-[#9A3412] shadow-sm' 
+                      : 'text-stone-500 hover:text-stone-800'
+                  }`}
+                >
+                  🌅 <span className="sm:hidden md:inline">{language === 'en' ? 'Mediterranean' : 'Mediteran'}</span>
+                </button>
+                <button
+                  onClick={() => handleThemeChange('nordic')}
+                  title={language === 'en' ? '🖤 Nordic Minimal' : '🖤 Nordijski Minimal'}
+                  className={`flex-1 sm:flex-initial px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${
+                    currentTheme === 'nordic' 
+                      ? 'bg-white text-[#0F172A] shadow-sm' 
+                      : 'text-stone-500 hover:text-stone-800'
+                  }`}
+                >
+                  🖤 <span className="sm:hidden md:inline">{language === 'en' ? 'Nordic' : 'Nordik'}</span>
+                </button>
+              </div>
+              <PWAInstallButton language={language} />
             </div>
           </div>
 
@@ -1489,6 +1494,8 @@ export default function App() {
           <span className="text-sm font-medium">{globalToast}</span>
         </div>
       )}
+
+      <OfflineIndicator language={language} />
 
     </div>
   );
