@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Sparkles, Link2, Download, ArrowRight, BookOpen, AlertCircle, Check, Loader2, ExternalLink } from 'lucide-react';
 import { Recipe } from '../types';
 import { getBestImageForRecipe } from '../utils/imageMatcher';
+import { getSelectedAIProvider } from '../utils/aiProviderClient';
 
 interface IntegrationsViewProps {
   onSaveScrapedRecipe: (recipe: Recipe) => void;
@@ -87,7 +88,7 @@ export default function IntegrationsView({ onSaveScrapedRecipe, currentTheme, la
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ url: urlInput }),
+        body: JSON.stringify({ url: urlInput, provider: getSelectedAIProvider() }),
       });
 
       if (!response.ok) {

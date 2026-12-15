@@ -6,6 +6,8 @@ import {
   Check, HelpCircle, Archive, ChevronDown, ChevronUp, CheckCircle2,
   Calculator, Sparkles
 } from 'lucide-react';
+import { AIProviderSelector } from './AIProviderSelector';
+import { getSelectedAIProvider } from '../utils/aiProviderClient';
 
 interface FridgeDetectiveProps {
   onAddToShoppingList: (ingredients: string[], recipeTitle?: string, category?: string) => void;
@@ -879,7 +881,7 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
       const response = await fetch('/api/fridge-detective', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ingredients: selectedStocks, language }),
+        body: JSON.stringify({ ingredients: selectedStocks, language, provider: getSelectedAIProvider() }),
       });
 
       if (!response.ok) {
@@ -968,18 +970,23 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
       {/* Page Header */}
       <div className="bg-theme-primary text-theme-accent p-6 md:p-8 rounded-[2rem] shadow-xs relative overflow-hidden">
         <div className="absolute top-0 right-0 translate-x-12 -translate-y-12 w-48 h-48 bg-white/5 rounded-full blur-2xl"></div>
-        <div className="max-w-3xl space-y-2">
-          <span className="text-[10px] uppercase font-bold tracking-wider bg-white/20 text-theme-accent py-1 px-3 rounded-full backdrop-blur-md flex items-center gap-1.5 w-fit">
-            <Calculator className="w-3 h-3" /> {isEn ? 'Reverse Nutrition Calculator' : 'Reverzni kalkulator ishrane'}
-          </span>
-          <h2 className="font-display font-extrabold text-2xl md:text-3xl">
-            {isEn ? 'Calculate Meals from What You Have at Home 🧮' : 'Izračunajte obroke iz onoga što imate kod kuće 🧮'}
-          </h2>
-          <p className="text-theme-accent/85 text-xs md:text-sm leading-relaxed">
-            {isEn 
-              ? 'Select all the ingredients you have in your kitchen pantry. The reverse calculator will instantly search the recipe database and show you what you can cook right away, or what you can make by buying just a few extra items!'
-              : 'Izaberite sve namirnice koje imate na zalihama u kuhinji. Reverzni kalkulator će odmah pretražiti bazu recepata i pokazati šta možete spremiti odmah, a šta uz kupovinu samo par sitnica!'}
-          </p>
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 relative z-10">
+          <div className="max-w-3xl space-y-2">
+            <span className="text-[10px] uppercase font-bold tracking-wider bg-white/20 text-theme-accent py-1 px-3 rounded-full backdrop-blur-md flex items-center gap-1.5 w-fit">
+              <Calculator className="w-3 h-3" /> {isEn ? 'Reverse Nutrition Calculator' : 'Reverzni kalkulator ishrane'}
+            </span>
+            <h2 className="font-display font-extrabold text-2xl md:text-3xl">
+              {isEn ? 'Calculate Meals from What You Have at Home 🧮' : 'Izračunajte obroke iz onoga što imate kod kuće 🧮'}
+            </h2>
+            <p className="text-theme-accent/85 text-xs md:text-sm leading-relaxed">
+              {isEn 
+                ? 'Select all the ingredients you have in your kitchen pantry. The reverse calculator will instantly search the recipe database and show you what you can cook right away, or what you can make by buying just a few extra items!'
+                : 'Izaberite sve namirnice koje imate na zalihama u kuhinji. Reverzni kalkulator će odmah pretražiti bazu recepata i pokazati šta možete spremiti odmah, a šta uz kupovinu samo par sitnica!'}
+            </p>
+          </div>
+          <div className="shrink-0">
+            <AIProviderSelector language={language} variant="dark" />
+          </div>
         </div>
       </div>
 

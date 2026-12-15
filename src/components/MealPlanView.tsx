@@ -7,6 +7,7 @@ import { BASE_RECIPES } from '../data/recipes';
 import CustomPlanManager from './CustomPlanManager';
 import MMProgramRulesModal from './MMProgramRulesModal';
 import { getBestImageForRecipe, getLocalRecipeImagePath } from '../utils/imageMatcher';
+import { getSelectedAIProvider } from '../utils/aiProviderClient';
 
 const CATEGORY_NAMES_SERBIAN: Record<string, string> = {
   'supe-i-čorbe': 'Supe i Čorbe 🥣',
@@ -382,7 +383,8 @@ export default function MealPlanView({ onAddToShoppingList, language = 'sr' }: M
         body: JSON.stringify({
           title: selectedRecipeForModal.title,
           ingredients: selectedRecipeForModal.ingredients,
-          instructions: selectedRecipeForModal.instructions
+          instructions: selectedRecipeForModal.instructions,
+          provider: getSelectedAIProvider()
         })
       });
 
@@ -753,7 +755,7 @@ Napiši prelep, jasan i ohrabrujuć odgovor na srpskom jeziku sa:
       const response = await fetch('/api/fridge-detective', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ingredients: [prompt] }), // We hijack the existing api with our prompt for replacement
+        body: JSON.stringify({ ingredients: [prompt], provider: getSelectedAIProvider() }), // We hijack the existing api with our prompt for replacement
       });
 
       if (!response.ok) {

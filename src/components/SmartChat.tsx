@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Sparkles, Send, Bot, User, Clock, Flame, Apple, Check, Plus, AlertCircle, RefreshCw, Save, X, Lightbulb } from 'lucide-react';
 import { Message, MealVariant } from '../types';
+import { AIProviderSelector } from './AIProviderSelector';
+import { getSelectedAIProvider } from '../utils/aiProviderClient';
 
 interface SmartChatProps {
   onAddToShoppingList: (ingredients: string[], recipeTitle?: string, category?: string) => void;
@@ -68,7 +70,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
       const response = await fetch('/api/generate-variants', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ description: textToSend })
+        body: JSON.stringify({ description: textToSend, provider: getSelectedAIProvider() })
       });
 
       if (!response.ok) {
@@ -120,7 +122,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
   return (
     <div className="max-w-4xl mx-auto flex flex-col h-[calc(100dvh-220px)] min-h-[420px] sm:h-[calc(100dvh-240px)] sm:min-h-[500px] bg-white rounded-3xl border border-stone-200/60 shadow-xl overflow-hidden" id="smart-chat-panel">
       {/* Chat Header */}
-      <div className="bg-theme-primary text-theme-accent p-4 md:p-6 flex items-center justify-between border-b border-stone-200/10">
+      <div className="bg-theme-primary text-theme-accent p-4 md:p-6 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/10">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-white/10 rounded-2xl flex items-center justify-center text-xl shadow-inner">
             🤖
@@ -132,9 +134,7 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
             <p className="text-[10px] md:text-xs text-stone-300">Vaš AI nutricionista — saveti o ishrani & 3 zdrave varijante obroka</p>
           </div>
         </div>
-        <span className="text-[10px] bg-theme-accent text-theme-primary font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
-          Online
-        </span>
+        <AIProviderSelector language={language} variant="dark" />
       </div>
 
       {/* Chat Messages */}

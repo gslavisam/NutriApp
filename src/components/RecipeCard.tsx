@@ -3,6 +3,7 @@ import { Recipe } from '../types';
 import { Clock, Flame, Award, Lightbulb, Check, Plus, AlertCircle } from 'lucide-react';
 import { getLocalRecipeImagePath, getBestImageForRecipe } from '../utils/imageMatcher';
 import { translateRecipeToEnglish } from '../utils/recipeTranslator';
+import { getSelectedAIProvider } from '../utils/aiProviderClient';
 
 interface RecipeCardProps {
   key?: string;
@@ -60,7 +61,8 @@ export default function RecipeCard({ recipe, onAddToShoppingList, onAddToPlan, o
           carbs: activeRecipe.carbs,
           fat: activeRecipe.fat,
           calories: activeRecipe.calories,
-          goal: selectedGoal
+          goal: selectedGoal,
+          provider: getSelectedAIProvider()
         })
       });
       if (!response.ok) throw new Error('Greška pri optimizaciji makroa.');
@@ -112,7 +114,8 @@ export default function RecipeCard({ recipe, onAddToShoppingList, onAddToPlan, o
         body: JSON.stringify({
           title: recipe.title,
           ingredients: recipe.ingredients,
-          instructions: recipe.instructions
+          instructions: recipe.instructions,
+          provider: getSelectedAIProvider()
         })
       });
 
