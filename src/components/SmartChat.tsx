@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Sparkles, Send, Bot, User, Clock, Flame, Apple, Check, Plus, AlertCircle, RefreshCw, Save, X, Lightbulb } from 'lucide-react';
 import { Message, MealVariant } from '../types';
 import { AIProviderSelector } from './AIProviderSelector';
-import { getSelectedAIProvider } from '../utils/aiProviderClient';
+import { getSelectedAIProvider, notifyAIProvidersRefresh } from '../utils/aiProviderClient';
 
 interface SmartChatProps {
   onAddToShoppingList: (ingredients: string[], recipeTitle?: string, category?: string) => void;
@@ -75,6 +75,10 @@ export default function SmartChat({ onAddToShoppingList, onSaveRecipe, messages,
 
       if (!response.ok) {
         throw new Error('Došlo je do greške na serveru prilikom obrade poruke.');
+      }
+
+      if (response.headers.get('X-AI-Provider') === 'fallback') {
+        notifyAIProvidersRefresh();
       }
 
       const data = await response.json();

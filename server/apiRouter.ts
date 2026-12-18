@@ -3,7 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import net from 'net';
 import dns from 'dns/promises';
-import { generateAIJson, getAIProvidersStatus } from './aiProvider';
+import { generateAIJson, getAIProvidersStatus, getFallbackReasonHeader } from './aiProvider';
 
 const router = express.Router();
 
@@ -440,7 +440,8 @@ Struktura JSON formata koji moraš vratiti:
     res.setHeader('X-AI-Provider', result.provider);
     return res.json(result.data);
   } catch {
-    console.log('[Info] Obrok-Plan: Koristim lokalni šablon.');
+    res.setHeader('X-AI-Provider', 'fallback');
+    res.setHeader('X-AI-Fallback-Reason', getFallbackReasonHeader());
     const planData = getFallbackMealPlan(goal, dietType);
     return res.json(planData);
   }
@@ -519,7 +520,8 @@ Vrati rezultat isključivo u sledećem JSON formatu:
     res.setHeader('X-AI-Provider', result.provider);
     return res.json(result.data);
   } catch {
-    console.log('[Info] Recept-Detektiv: Koristim lokalni šablon.');
+    res.setHeader('X-AI-Provider', 'fallback');
+    res.setHeader('X-AI-Fallback-Reason', getFallbackReasonHeader());
     const isEn = language === 'en';
     const joinedIngs = ingredients.join(', ');
 
@@ -641,7 +643,8 @@ Odgovori isključivo u sledećem JSON formatu:
     res.setHeader('X-AI-Provider', result.provider);
     return res.json(result.data);
   } catch {
-    console.log('[Info] Optimize-Recipe-Macros: Koristim lokalni kalkulator.');
+    res.setHeader('X-AI-Provider', 'fallback');
+    res.setHeader('X-AI-Fallback-Reason', getFallbackReasonHeader());
 
     let targetPpct = 35;
     let targetCpct = 40;
@@ -764,7 +767,8 @@ Odgovori ISKLJUČIVO u sledećoj JSON strukturi bez markdown oznaka:
     res.setHeader('X-AI-Provider', result.provider);
     return res.json(result.data);
   } catch {
-    console.log('[Info] Varijante-Jela/Nutri-Savet: Koristim lokalni šablon.');
+    res.setHeader('X-AI-Provider', 'fallback');
+    res.setHeader('X-AI-Fallback-Reason', getFallbackReasonHeader());
 
     const descLower = description.toLowerCase();
     const isQuestion =
@@ -940,7 +944,8 @@ Odgovori isključivo u gorenavedenoj JSON strukturi sa traženim dvojezičnim po
     res.setHeader('X-AI-Provider', result.provider);
     return res.json(result.data);
   } catch {
-    console.log('[Info] Poboljšanja: Koristim lokalni šablon.');
+    res.setHeader('X-AI-Provider', 'fallback');
+    res.setHeader('X-AI-Fallback-Reason', getFallbackReasonHeader());
     return res.json({
       improvements: [
         'Dodajte kašičicu psilijum ljuspica za bolju teksturu i varenje.',
@@ -1038,7 +1043,8 @@ Vrati rezultat isključivo u sledećem JSON formatu bez ikakvih markdown oznaka 
     res.setHeader('X-AI-Provider', result.provider);
     return res.json(result.data);
   } catch {
-    console.log('[Info] Scrape-Recept: Koristim lokalni šablon.');
+    res.setHeader('X-AI-Provider', 'fallback');
+    res.setHeader('X-AI-Fallback-Reason', getFallbackReasonHeader());
     const urlName =
       safeUrl.pathname.split('/').pop()?.replace(/-/g, ' ').replace(/\.[^/.]+$/, '') ||
       'Uvezeni Recept';
@@ -1116,7 +1122,8 @@ All JSON fields must be fully translated to English.`;
     res.setHeader('X-AI-Provider', result.provider);
     return res.json(result.data);
   } catch {
-    console.log('[Info] Prevod-Recepta: Koristim lokalni šablon.');
+    res.setHeader('X-AI-Provider', 'fallback');
+    res.setHeader('X-AI-Fallback-Reason', getFallbackReasonHeader());
     const translatedData = offlineTranslateRecipe(
       title,
       ingredients,

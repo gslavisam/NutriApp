@@ -7,7 +7,7 @@ import {
   Calculator, Sparkles
 } from 'lucide-react';
 import { AIProviderSelector } from './AIProviderSelector';
-import { getSelectedAIProvider } from '../utils/aiProviderClient';
+import { getSelectedAIProvider, notifyAIProvidersRefresh } from '../utils/aiProviderClient';
 
 interface FridgeDetectiveProps {
   onAddToShoppingList: (ingredients: string[], recipeTitle?: string, category?: string) => void;
@@ -886,6 +886,10 @@ export default function FridgeDetective({ onAddToShoppingList, language = 'sr' }
 
       if (!response.ok) {
         throw new Error(language === 'en' ? 'Server failed to generate a recipe.' : 'Server nije uspeo da smisli recept.');
+      }
+
+      if (response.headers.get('X-AI-Provider') === 'fallback') {
+        notifyAIProvidersRefresh();
       }
 
       const data = (await response.json()) as GeneratedRecipe;

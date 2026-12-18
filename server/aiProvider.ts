@@ -2,17 +2,26 @@ import { GoogleGenAI } from '@google/genai';
 
 export type AIProviderId = 'gemini' | 'groq' | 'openrouter';
 export type AIProviderSelection = 'auto' | AIProviderId;
+export type AIProviderHealthStatus =
+  | 'ready'
+  | 'unconfigured'
+  | 'billing_depleted'
+  | 'rate_limited'
+  | 'auth_error';
 
 export interface AIProviderInfo {
   id: AIProviderId;
   label: string;
   model: string;
   configured: boolean;
+  available: boolean;
+  status: AIProviderHealthStatus;
 }
 
 export interface AIProvidersStatus {
   defaultProvider: AIProviderSelection;
   anyConfigured: boolean;
+  anyAvailable: boolean;
   providers: AIProviderInfo[];
 }
 
@@ -22,7 +31,20 @@ export interface AIGenerationResult<T> {
   model: string;
 }
 
+interface ProviderCooldownEntry {
+  apiKey: string;
+  status: Exclude<AIProviderHealthStatus, 'ready' | 'unconfigured'>;
+  until: number;
+}
+
 const DEFAULT_PROVIDER_ORDER: readonly AIProviderId[] = ['gemini', 'groq', 'openrouter'];
+const COOLDOWN_MS: Record<Exclude<AIProviderHealthStatus, 'ready' | 'unconfigured'>, number> = {
+  billing_depleted: 5 * 60 * 1000, // 5 minutes
+  auth_error: 5 * 60 * 1000, // 5 minutes
+  rate_limited: 60 * 1000, // 60 seconds
+};
+
+const providerCooldowns = new Map<AIProviderId, ProviderCooldownEntry>();
 
 let geminiClient: GoogleGenAI | null = null;
 let geminiClientKey: string | undefined;
@@ -72,33 +94,105 @@ function getEnvDefaultProvider(): AIProviderSelection {
   return 'auto';
 }
 
+function getProviderHealth(provider: AIProviderId): {
+  configured: boolean;
+  available: boolean;
+  status: AIProviderHealthStatus;
+} {
+  const apiKey = getApiKey(provider);
+  if (!apiKey) {
+    providerCooldowns.delete(provider);
+    return { configured: false, available: false, status: 'unconfigured' };
+  }
+
+  const entry = providerCooldowns.get(provider);
+  if (entry) {
+    if (entry.apiKey !== apiKey || Date.now() >= entry.until) {
+      providerCooldowns.delete(provider);
+    } else {
+      return { configured: true, available: false, status: entry.status };
+    }
+  }
+
+  return { configured: true, available: true, status: 'ready' };
+}
+
+function classifyProviderError(err: any): Exclude<AIProviderHealthStatus, 'ready' | 'unconfigured'> | null {
+  const statusCode = Number(err?.status ?? err?.statusCode ?? 0);
+  const message = String(err?.message || '').toLowerCase();
+
+  if (
+    statusCode === 402 ||
+    message.includes('prepayment credits are depleted') ||
+    message.includes('credits are depleted') ||
+    message.includes('insufficient_quota') ||
+    message.includes('billing')
+  ) {
+    return 'billing_depleted';
+  }
+
+  if (statusCode === 429 || message.includes('rate limit') || message.includes('resource_exhausted')) {
+    return 'rate_limited';
+  }
+
+  if (
+    statusCode === 401 ||
+    statusCode === 403 ||
+    message.includes('api_key_invalid') ||
+    message.includes('permission_denied')
+  ) {
+    return 'auth_error';
+  }
+
+  return null;
+}
+
+function recordProviderCooldown(
+  provider: AIProviderId,
+  apiKey: string,
+  reason: Exclude<AIProviderHealthStatus, 'ready' | 'unconfigured'>
+) {
+  providerCooldowns.set(provider, {
+    apiKey,
+    status: reason,
+    until: Date.now() + COOLDOWN_MS[reason],
+  });
+}
+
 export function getAIProvidersStatus(): AIProvidersStatus {
-  const providers: AIProviderInfo[] = [
-    {
-      id: 'gemini',
-      label: 'Google Gemini',
-      model: getDefaultModel('gemini'),
-      configured: Boolean(getApiKey('gemini')),
-    },
-    {
-      id: 'groq',
-      label: 'Groq',
-      model: getDefaultModel('groq'),
-      configured: Boolean(getApiKey('groq')),
-    },
-    {
-      id: 'openrouter',
-      label: 'OpenRouter',
-      model: getDefaultModel('openrouter'),
-      configured: Boolean(getApiKey('openrouter')),
-    },
+  const configs: Array<{ id: AIProviderId; label: string }> = [
+    { id: 'gemini', label: 'Google Gemini' },
+    { id: 'groq', label: 'Groq' },
+    { id: 'openrouter', label: 'OpenRouter' },
   ];
+
+  const providers: AIProviderInfo[] = configs.map(({ id, label }) => {
+    const health = getProviderHealth(id);
+    return {
+      id,
+      label,
+      model: getDefaultModel(id),
+      configured: health.configured,
+      available: health.available,
+      status: health.status,
+    };
+  });
 
   return {
     defaultProvider: getEnvDefaultProvider(),
     anyConfigured: providers.some((p) => p.configured),
+    anyAvailable: providers.some((p) => p.available),
     providers,
   };
+}
+
+export function getFallbackReasonHeader(): string {
+  const status = getAIProvidersStatus();
+  if (!status.anyConfigured) return 'unconfigured';
+  if (status.providers.some((p) => p.status === 'billing_depleted')) return 'billing_depleted';
+  if (status.providers.some((p) => p.status === 'rate_limited')) return 'rate_limited';
+  if (status.providers.some((p) => p.status === 'auth_error')) return 'auth_error';
+  return 'error';
 }
 
 function isValidProviderId(value: unknown): value is AIProviderId {
@@ -130,7 +224,7 @@ function getProviderOrder(requestedProvider?: unknown): AIProviderId[] {
     }
   }
 
-  return baseOrder.filter((provider) => Boolean(getApiKey(provider)));
+  return baseOrder.filter((provider) => getProviderHealth(provider).available);
 }
 
 async function callOpenAICompatible(
@@ -288,23 +382,33 @@ export async function generateAIJson<T>(
   prompt: string,
   options?: { provider?: unknown }
 ): Promise<AIGenerationResult<T>> {
-  const configured = getProviderOrder(options?.provider);
-  if (configured.length === 0) {
-    throw new Error('No AI provider API key is configured in process.env.');
+  const availableProviders = getProviderOrder(options?.provider);
+  if (availableProviders.length === 0) {
+    throw new Error(`No available AI provider (${getFallbackReasonHeader()}).`);
   }
 
   let lastError: unknown = null;
 
-  for (const provider of configured) {
+  for (const provider of availableProviders) {
     const model = getDefaultModel(provider);
+    const apiKey = getApiKey(provider);
     try {
       const rawText = await runSingleProvider(provider, model, prompt, true);
       const data = extractJsonFromText<T>(rawText);
       return { data, provider, model };
     } catch (err: any) {
       lastError = err;
-      const status = err?.status ? ` (status ${err.status})` : '';
-      console.warn(`[AI Fallback] ${provider} (${model}) failed${status}: ${err?.message || 'Unknown error'}`);
+      const cooldownReason = classifyProviderError(err);
+      if (cooldownReason && apiKey) {
+        recordProviderCooldown(provider, apiKey, cooldownReason);
+        const seconds = Math.round(COOLDOWN_MS[cooldownReason] / 1000);
+        console.log(
+          `[AI Fallback] ${provider} (${model}) unavailable (${cooldownReason}); skipping for ${seconds}s.`
+        );
+      } else {
+        const status = err?.status ? ` (status ${err.status})` : '';
+        console.log(`[AI Fallback] ${provider} (${model}) failed${status}.`);
+      }
     }
   }
 
