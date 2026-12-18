@@ -423,120 +423,27 @@ export default function App() {
 
       {/* Main Header */}
       <header className="bg-white/85 backdrop-blur-md sticky top-0 z-40 border-b border-stone-100/80 transition-all">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-4 flex flex-col lg:flex-row items-center justify-between gap-2.5 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex flex-col gap-2.5 sm:gap-3">
           
-          {/* Logo & Slogan */}
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('baza')} id="app-logo">
-            <div className={`w-11 h-11 ${tc.logoBg} rounded-2xl flex items-center justify-center text-xl shadow-md transition-all duration-500`}>
-              {tc.logoEmoji}
+          {/* Top Row: Logo & Utility Controls (Theme Switcher + PWA Install) */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 w-full">
+            {/* Logo & Slogan */}
+            <div className="flex items-center gap-3 cursor-pointer shrink-0" onClick={() => setActiveTab('baza')} id="app-logo">
+              <div className={`w-10 h-10 sm:w-11 sm:h-11 ${tc.logoBg} rounded-2xl flex items-center justify-center text-xl shadow-md transition-all duration-500`}>
+                {tc.logoEmoji}
+              </div>
+              <div>
+                <h1 className="font-display font-extrabold text-lg md:text-xl tracking-tight flex items-center gap-1.5 transition-all duration-500">
+                  Zdravo & <span className={`${tc.logoSpanBg} ${tc.logoSpanText} px-2.5 py-0.5 rounded-xl font-bold transition-all duration-500`}>Slasno</span>
+                </h1>
+                <p className={`text-[10px] md:text-xs font-semibold tracking-wide transition-all duration-500 ${tc.sloganText}`}>
+                  {language === 'en' ? 'Your smart culinary planner and healthy bite database' : 'Tvoj pametni kulinarski planer i baza zdravih zalogaja'}
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="font-display font-extrabold text-lg md:text-xl tracking-tight flex items-center gap-1.5 transition-all duration-500">
-                Zdravo & <span className={`${tc.logoSpanBg} ${tc.logoSpanText} px-2.5 py-0.5 rounded-xl font-bold transition-all duration-500`}>Slasno</span>
-              </h1>
-              <p className={`text-[10px] md:text-xs font-semibold tracking-wide transition-all duration-500 ${tc.sloganText}`}>
-                {language === 'en' ? 'Your smart culinary planner and healthy bite database' : 'Tvoj pametni kulinarski planer i baza zdravih zalogaja'}
-              </p>
-            </div>
-          </div>
-
-          {/* Navigation & Theme Switcher Wrapper */}
-          <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3 w-full lg:w-auto min-w-0">
-            {/* Navigation Bar */}
-            <nav className="flex items-center gap-1 bg-stone-100/80 p-1.5 rounded-2xl border border-stone-200/50 w-full sm:w-auto overflow-x-auto scrollbar-none">
-              <button
-                id="nav-tab-baza"
-                onClick={() => setActiveTab('baza')}
-                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  activeTab === 'baza' 
-                    ? tc.navActive 
-                    : 'text-stone-500 hover:text-stone-800'
-                }`}
-              >
-                <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                {language === 'en' ? 'Recipes' : 'Recepti'}
-              </button>
-              <button
-                id="nav-tab-smernice"
-                onClick={() => setActiveTab('smernice')}
-                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  activeTab === 'smernice' 
-                    ? tc.navActive 
-                    : 'text-stone-500 hover:text-stone-800'
-                }`}
-              >
-                <Activity className="w-3.5 h-3.5 shrink-0" />
-                {language === 'en' ? 'Nutri Guide' : 'Nutri Vodič'}
-              </button>
-              <button
-                id="nav-tab-planer"
-                onClick={() => setActiveTab('planer')}
-                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  activeTab === 'planer' 
-                    ? tc.navActive 
-                    : 'text-stone-500 hover:text-stone-800'
-                }`}
-              >
-                <Calendar className="w-3.5 h-3.5 shrink-0" />
-                {language === 'en' ? 'Meal Plan' : 'Planer obroka'}
-              </button>
-              <button
-                id="nav-tab-detektiv"
-                onClick={() => setActiveTab('detektiv')}
-                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  activeTab === 'detektiv' 
-                    ? tc.navActive 
-                    : 'text-stone-500 hover:text-stone-800'
-                }`}
-              >
-                <Calculator className="w-3.5 h-3.5 shrink-0" />
-                {language === 'en' ? 'Fridge Detective' : 'Reverzni kalkulator'}
-              </button>
-              <button
-                id="nav-tab-chat"
-                onClick={() => setActiveTab('chat')}
-                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  activeTab === 'chat' 
-                    ? tc.navActive 
-                    : 'text-stone-500 hover:text-stone-800'
-                }`}
-              >
-                <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-                {language === 'en' ? 'Nutri Chat' : 'Nutri Chat'}
-              </button>
-              <button
-                id="nav-tab-integracije"
-                onClick={() => setActiveTab('integracije')}
-                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  activeTab === 'integracije' 
-                    ? tc.navActive 
-                    : 'text-stone-500 hover:text-stone-800'
-                }`}
-              >
-                <Globe className="w-3.5 h-3.5 shrink-0" />
-                {language === 'en' ? 'Integrations' : 'Integracije'}
-              </button>
-              <button
-                id="nav-tab-shopping"
-                onClick={() => setActiveTab('shopping')}
-                className={`shrink-0 whitespace-nowrap py-2 px-3 sm:px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  activeTab === 'shopping' 
-                    ? tc.navActive 
-                    : 'text-stone-500 hover:text-stone-800'
-                }`}
-              >
-                <ClipboardList className="w-3.5 h-3.5 shrink-0" />
-                {language === 'en' ? 'Shopping List' : 'Šoping lista'}
-                {shoppingItems.length > 0 && (
-                  <span className="ml-0.5 bg-rose-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">
-                    {shoppingItems.length}
-                  </span>
-                )}
-              </button>
-            </nav>
 
             {/* Design Style Selector & PWA Install */}
-            <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
+            <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end shrink-0">
               <div className="flex items-center gap-1 bg-stone-100/80 p-1 rounded-2xl border border-stone-200/50 flex-1 sm:flex-initial justify-center">
                 <button
                   onClick={() => handleThemeChange('svezina')}
@@ -547,7 +454,7 @@ export default function App() {
                       : 'text-stone-500 hover:text-stone-800'
                   }`}
                 >
-                  🌿 <span className="sm:hidden md:inline">{language === 'en' ? 'Freshness' : 'Svežina'}</span>
+                  🌿 <span>{language === 'en' ? 'Freshness' : 'Svežina'}</span>
                 </button>
                 <button
                   onClick={() => handleThemeChange('mediteran')}
@@ -558,7 +465,7 @@ export default function App() {
                       : 'text-stone-500 hover:text-stone-800'
                   }`}
                 >
-                  🌅 <span className="sm:hidden md:inline">{language === 'en' ? 'Mediterranean' : 'Mediteran'}</span>
+                  🌅 <span>{language === 'en' ? 'Mediterranean' : 'Mediteran'}</span>
                 </button>
                 <button
                   onClick={() => handleThemeChange('nordic')}
@@ -569,12 +476,105 @@ export default function App() {
                       : 'text-stone-500 hover:text-stone-800'
                   }`}
                 >
-                  🖤 <span className="sm:hidden md:inline">{language === 'en' ? 'Nordic' : 'Nordik'}</span>
+                  🖤 <span>{language === 'en' ? 'Nordic' : 'Nordik'}</span>
                 </button>
               </div>
               <PWAInstallButton language={language} />
             </div>
           </div>
+
+          {/* Bottom Row: Full Navigation Bar */}
+          <nav className="flex items-center sm:flex-wrap lg:flex-nowrap gap-1 bg-stone-100/80 p-1.5 rounded-2xl border border-stone-200/50 w-full overflow-x-auto scrollbar-none">
+            <button
+              id="nav-tab-baza"
+              onClick={() => setActiveTab('baza')}
+              className={`shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 sm:px-3.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                activeTab === 'baza' 
+                  ? tc.navActive 
+                  : 'text-stone-500 hover:text-stone-800'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              {language === 'en' ? 'Recipes' : 'Recepti'}
+            </button>
+            <button
+              id="nav-tab-smernice"
+              onClick={() => setActiveTab('smernice')}
+              className={`shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 sm:px-3.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                activeTab === 'smernice' 
+                  ? tc.navActive 
+                  : 'text-stone-500 hover:text-stone-800'
+              }`}
+            >
+              <Activity className="w-3.5 h-3.5 shrink-0" />
+              {language === 'en' ? 'Nutri Guide' : 'Nutri Vodič'}
+            </button>
+            <button
+              id="nav-tab-planer"
+              onClick={() => setActiveTab('planer')}
+              className={`shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 sm:px-3.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                activeTab === 'planer' 
+                  ? tc.navActive 
+                  : 'text-stone-500 hover:text-stone-800'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5 shrink-0" />
+              {language === 'en' ? 'Meal Plan' : 'Planer obroka'}
+            </button>
+            <button
+              id="nav-tab-detektiv"
+              onClick={() => setActiveTab('detektiv')}
+              className={`shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 sm:px-3.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                activeTab === 'detektiv' 
+                  ? tc.navActive 
+                  : 'text-stone-500 hover:text-stone-800'
+              }`}
+            >
+              <Calculator className="w-3.5 h-3.5 shrink-0" />
+              {language === 'en' ? 'Fridge Detective' : 'Reverzni kalkulator'}
+            </button>
+            <button
+              id="nav-tab-chat"
+              onClick={() => setActiveTab('chat')}
+              className={`shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 sm:px-3.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                activeTab === 'chat' 
+                  ? tc.navActive 
+                  : 'text-stone-500 hover:text-stone-800'
+              }`}
+            >
+              <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+              {language === 'en' ? 'Nutri Chat' : 'Nutri Chat'}
+            </button>
+            <button
+              id="nav-tab-integracije"
+              onClick={() => setActiveTab('integracije')}
+              className={`shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 sm:px-3.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                activeTab === 'integracije' 
+                  ? tc.navActive 
+                  : 'text-stone-500 hover:text-stone-800'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5 shrink-0" />
+              {language === 'en' ? 'Integrations' : 'Integracije'}
+            </button>
+            <button
+              id="nav-tab-shopping"
+              onClick={() => setActiveTab('shopping')}
+              className={`shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 sm:px-3.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                activeTab === 'shopping' 
+                  ? tc.navActive 
+                  : 'text-stone-500 hover:text-stone-800'
+              }`}
+            >
+              <ClipboardList className="w-3.5 h-3.5 shrink-0" />
+              {language === 'en' ? 'Shopping List' : 'Šoping lista'}
+              {shoppingItems.length > 0 && (
+                <span className="ml-0.5 bg-rose-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">
+                  {shoppingItems.length}
+                </span>
+              )}
+            </button>
+          </nav>
 
         </div>
       </header>
