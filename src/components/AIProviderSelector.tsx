@@ -102,6 +102,11 @@ export const AIProviderSelector: React.FC<AIProviderSelectorProps> = ({
       <select
         aria-label={language === 'en' ? 'AI Provider' : 'AI Provajder'}
         value={selected}
+        onFocus={() => {
+          fetchAIProvidersStatus().then((data) => {
+            if (data) setStatus(data);
+          });
+        }}
         onChange={(e) => {
           const val = e.target.value as AIProviderSelection;
           setSelected(val);
